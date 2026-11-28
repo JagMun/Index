@@ -2,6 +2,7 @@
   "use strict";
   var PAGE = 50;
   var all = [], shown = PAGE, col = {};
+  var sortKey = null, sortDir = null;
   var el = function (id) { return document.getElementById(id); };
   var q = el("q"), icbSel = el("icb"), bpf = el("bpf"), dmf = el("dmf"), rows = el("rows"), count = el("count"), more = el("more");
 
@@ -15,6 +16,14 @@
     ["found_asthma", "Asthma"],
     ["found_dementia", "Dementia"]
   ];
+
+  // Column sorts. "first" is the direction of the first click; empty values always go last.
+  var SORTS = {
+    name: { col: "practice_name", text: true, first: "asc", label: "practice name", asc: "A to Z", desc: "Z to A" },
+    list: { col: "registered_patients", first: "desc", label: "registered patients", asc: "smallest first", desc: "largest first" },
+    bp: { col: "bp_gap_points", first: "desc", label: "blood pressure control", asc: "lowest first", desc: "highest first" },
+    hba1c: { col: "hba1c_gap_points", first: "desc", label: "diabetes control", asc: "lowest first", desc: "highest first" }
+  };
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -73,7 +82,9 @@
   function render() {
     var terms = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     var list = all.filter(function (r) { return matches(r, terms.length ? terms : null, icbSel.value, bpf.value, dmf.value); });
-    count.textContent = list.length.toLocaleString("en-GB") + " of " + all.length.toLocaleString("en-GB") + " practices";
+    if (sortKey) list.sort(compare(SORTS[sortKey], sortDir));
+    count.textContent = list.length.toLocaleString("en-GB") + " of " + all.length.toLocaleString("en-GB") + " practices" +
+      (sortKey ? ", sorted by " + SORTS[sortKey].label + ", " + SORTS[sortKey][sortDir] : "");
     var html = list.slice(0, shown).map(function (r, i) {
       var id = "d" + i;
       return "<tr>" +
@@ -96,6 +107,33 @@
     d.hidden = !open;
     b.setAttribute("aria-expanded", String(open));
     b.textContent = open ? "Hide" : "Show";
+  });
+  function compare(s, dir) {
+    var sign = dir === "asc" ? 1 : -1;
+    return function (a, b) {
+      var x = v(a, s.col), y = v(b, s.col);
+      if (x == null || y == null) return (x == null) - (y == null);
+      return sign * (s.text ? String(x).localeCompare(String(y), "en-GB") : x - y);
+    };
+  }
+  var sortButtons = Array.prototype.slice.call(document.querySelectorAll("button.sort"));
+  function showSort() {
+    sortButtons.forEach(function (b) {
+      var on = b.getAttribute("data-sort") === sortKey;
+      b.setAttribute("data-dir", on ? sortDir : "");
+      if (on) b.parentNode.setAttribute("aria-sort", sortDir === "asc" ? "ascending" : "descending");
+      else b.parentNode.removeAttribute("aria-sort");
+    });
+  }
+  sortButtons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var key = b.getAttribute("data-sort"), s = SORTS[key], other = s.first === "asc" ? "desc" : "asc";
+      if (sortKey !== key) { sortKey = key; sortDir = s.first; }
+      else if (sortDir === s.first) sortDir = other;
+      else { sortKey = null; sortDir = null; }
+      showSort();
+      reset();
+    });
   });
   function reset() { shown = PAGE; render(); }
   [q].forEach(function (x) { x.addEventListener("input", reset); });
