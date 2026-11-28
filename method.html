@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Method | Neighbourhood Health Index (beta)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="inner">
+    <a class="brand" href="./">Neighbourhood Health Index <span>beta</span></a>
+    <nav>
+      <a href="./">Home</a>
+      <a href="practices.html">Practice results</a>
+      <a href="method.html" aria-current="page">Method</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="prose">
+  <h1>Method</h1>
+  <p class="lede">The index compares each practice with what would be expected for its own patients. This page explains how that expected result is worked out, how to read the results, and what they cannot tell you.</p>
+
+  <h2>The idea: expected against actual</h2>
+  <p>A practice in a deprived, older or ethnically diverse area will have more people with long-term conditions, and may find it harder to keep them well controlled, than a practice serving a young, affluent population. Comparing either with the England average is unfair to both.</p>
+  <p>So for every practice we estimate what its result would be if it performed like the average practice with the same mix of patients. The difference between the actual and expected result is the part that the practice's population does not explain. This is the same idea as the Progress 8 measure for schools.</p>
+
+  <h2>What is included in this version</h2>
+  <table class="simple">
+    <tr><th>Measure</th><th>What it shows</th><th>Years</th></tr>
+    <tr><td>Blood pressure control</td><td>People aged 79 or under on the high blood pressure register whose last blood pressure in the past year was 140/90 or less (QOF indicator HYP008), out of everyone eligible. People the practice excluded from the indicator are counted as not controlled, so excluding patients does not improve a result.</td><td>2023-24 to 2025-26, pooled</td></tr>
+    <tr><td>Diabetes control</td><td>People with diabetes, without moderate or severe frailty, whose last HbA1c in the past year was 58 mmol/mol or less (QOF indicator DM020), out of everyone eligible, again counting excluded patients as not controlled.</td><td>2023-24 to 2025-26, pooled</td></tr>
+    <tr><td>Disease found</td><td>People on the practice register for eight conditions (high blood pressure, diabetes, coronary heart disease, stroke and TIA, atrial fibrillation, COPD, asthma, dementia), compared with the number expected for its patients.</td><td>2025-26</td></tr>
+  </table>
+
+  <h2>How the expected result is worked out</h2>
+  <p>Expected results come from statistical models fitted across all practices in England with at least 1,000 registered patients. The models allow for:</p>
+  <ul>
+    <li>the age and sex of registered patients (April 2026);</li>
+    <li>ethnicity of the areas where patients live (Census 2021);</li>
+    <li>income and employment deprivation, and distance to services (Indices of Deprivation 2025), weighted by where each practice's patients live;</li>
+    <li>recorded smoking;</li>
+    <li>for registers only, "list inflation": areas where more people are registered with GPs than actually live there, which makes rates per registered patient look low.</li>
+  </ul>
+  <p>The models deliberately do not allow for anything the practice controls, such as staffing or how it organises care, because those are part of what the comparison is meant to show.</p>
+
+  <h2>How to read the results</h2>
+  <h3>Control: points above or below expected</h3>
+  <p>A practice with 76% of people controlled against an expected 70% is 6 points above expected. Each figure comes with a 95% range showing how much it could move by chance alone.</p>
+  <p>A practice is only described as <strong>above expected</strong> or <strong>below expected</strong> when all three of these hold:</p>
+  <ul>
+    <li><strong>Large enough to matter:</strong> at least 5 points from expected, after allowing for the extra chance variation in smaller practices. Five points is roughly the typical real difference between practices.</li>
+    <li><strong>Statistically clear:</strong> the 95% range does not include zero.</li>
+    <li><strong>Persistent:</strong> on the same side of expected in at least two of the three years.</li>
+  </ul>
+  <p>Everything else is shown as <strong>close to expected</strong>. Most practices are in this group, and that is normal.</p>
+  <h3>Disease found: ratio to expected</h3>
+  <p>A ratio of 1.10 means 10% more people on the register than expected for the practice's patients. Ratios are shown in bands: much lower (below 0.75), lower (0.75 to 0.9), about as expected (0.9 to 1.1), higher (1.1 to 1.25) and much higher (above 1.25).</p>
+  <p><strong>Higher is not simply better.</strong> A register above expected can mean good case finding, a population with more illness than the model can see, or over-recording. A register below expected can mean undiagnosed disease, or a healthier population than expected. These results are a reason to ask questions, not answers in themselves.</p>
+
+  <h2>How well the method holds up</h2>
+  <ul>
+    <li><strong>Same measure, different source:</strong> blood pressure and diabetes control from QOF agree closely with the same measures from the CVDPREVENT audit and the National Diabetes Audit (correlations of 0.96 and 0.93 after adjustment).</li>
+    <li><strong>Stable over time:</strong> a practice's adjusted control one year correlates 0.76 with the next. Register ratios are very stable (0.97 year to year for diabetes), because registers change slowly.</li>
+    <li><strong>Different regions:</strong> models fitted without one region give very similar results for that region's practices, except in London, where results need more caution because its population mix is outside the range of the rest of England.</li>
+    <li><strong>Different things are different:</strong> practices that do well on blood pressure control only partly overlap with those that do well on diabetes control (correlation 0.43). There is no single "good practice" measure, which is why results are shown separately and not combined into a score or league table.</li>
+  </ul>
+
+  <h2 id="limits">What the results cannot tell you</h2>
+  <ul>
+    <li><strong>Why a result differs.</strong> The index shows where results differ from expected, not the reason. A closer look, ideally alongside a similar practice whose results are ordinary, is the way to find out.</li>
+    <li><strong>Cause.</strong> A difference is not proof that the practice or a neighbourhood team caused it. Something about the population that the model cannot see may explain part of it.</li>
+    <li><strong>Everything that matters.</strong> These measures cover a small part of what practices do. They say nothing about access, patient experience, other conditions or outcomes.</li>
+    <li><strong>One year's change.</strong> Results are pooled over three years on purpose. Changes from one year to the next are mostly noise and should not be used to judge anyone.</li>
+  </ul>
+
+  <h2>Known issues</h2>
+  <ul>
+    <li><strong>Laboratory issue affecting HbA1c results.</strong> Some hospital laboratories used an HbA1c analyser that was reported to read high, affecting results in 2024-25 and 2025-26. Practices that may be affected are flagged and their diabetes results are marked "uncertain". The flag is approximate, because it is based on practice postcodes rather than which laboratory each practice actually uses, and it covers about 12% of practices.</li>
+    <li><strong>Change in the blood pressure indicator.</strong> The value of the QOF blood pressure indicator rose sharply in 2025-26, which may have changed how practices recorded and prioritised it that year. Pooling three years reduces the effect.</li>
+    <li><strong>Practice changes.</strong> Practices that merged, split or changed code during the period may show incomplete or misleading results.</li>
+    <li><strong>Small practices.</strong> Practices with fewer than 1,000 registered patients, or fewer than 100 people eligible for an indicator, are left out of that measure.</li>
+  </ul>
+
+  <h2>Data sources</h2>
+  <ul>
+    <li>Quality and Outcomes Framework (QOF), 2023-24 to 2025-26, NHS England.</li>
+    <li>Patients registered at a GP practice, April 2026, NHS England.</li>
+    <li>English Indices of Deprivation 2025, Ministry of Housing, Communities and Local Government.</li>
+    <li>Census 2021 ethnic group, Office for National Statistics.</li>
+  </ul>
+  <p>All are published under the Open Government Licence. No patient-level data and no restricted data are used. The full results can be <a href="data/practices.csv">downloaded as a spreadsheet file (CSV)</a>.</p>
+
+  <h2>Version and corrections</h2>
+  <p>Beta version, November 2026. If you think a result is wrong, for example because of a practice merger or a data problem, please <a href="https://github.com/JagMun/Index/issues">report it on GitHub</a>.</p>
+</div>
+</main>
+<footer>
+  <div class="inner">
+    Independent analysis by Jag Mundra. Not produced or endorsed by NHS England or any NHS body.
+    Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Practice results | Neighbourhood Health Index (beta)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="inner">
+    <a class="brand" href="./">Neighbourhood Health Index <span>beta</span></a>
+    <nav>
+      <a href="./">Home</a>
+      <a href="practices.html" aria-current="page">Practice results</a>
+      <a href="method.html">Method</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>Practice results</h1>
+  <p class="lede prose">Blood pressure and diabetes control against what would be expected for each practice's patients, pooled over 2023-24 to 2025-26. Select a practice for its full figures and how many people with eight conditions are on its registers.</p>
+  <div class="notice">Results show where a practice differs from expected, not why. "Below expected" is a prompt to look more closely, not a verdict on the practice. See the <a href="method.html">method</a> and its <a href="method.html#limits">limits</a>.</div>
+
+  <div class="controls">
+    <label>Search practice, code or PCN
+      <input type="search" id="q" placeholder="e.g. Truro, L82001 or Penwith" autocomplete="off">
+    </label>
+    <label>Integrated care board
+      <select id="icb"><option value="">All of England</option></select>
+    </label>
+    <label>Blood pressure control
+      <select id="bpf">
+        <option value="">Any</option>
+        <option>Above expected</option>
+        <option>Close to expected</option>
+        <option>Below expected</option>
+      </select>
+    </label>
+    <label>Diabetes control
+      <select id="dmf">
+        <option value="">Any</option>
+        <option>Above expected</option>
+        <option>Close to expected</option>
+        <option>Below expected</option>
+        <option>Uncertain (laboratory issue)</option>
+      </select>
+    </label>
+  </div>
+  <p class="count" id="count">Loading results...</p>
+
+  <div class="tablewrap">
+    <table class="practices">
+      <thead>
+        <tr>
+          <th scope="col">Practice</th>
+          <th scope="col">Registered patients</th>
+          <th scope="col">Blood pressure control<br><span class="sub">points against expected</span></th>
+          <th scope="col">Diabetes control<br><span class="sub">points against expected</span></th>
+          <th scope="col"><span class="sub">Details</span></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <button class="more" id="more" hidden>Show more practices</button>
+
+  <p class="legend">Practices are listed by integrated care board, network and name. They are not ranked. Figures in brackets are 95% ranges. "Years above" counts the years, out of three, in which the practice was above its expected result. Download all results as a <a href="data/practices.csv">spreadsheet file (CSV)</a>.</p>
+</main>
+<footer>
+  <div class="inner">
+    Independent analysis by Jag Mundra. Not produced or endorsed by NHS England or any NHS body.
+    Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.
+    Spotted a problem? <a href="https://github.com/JagMun/Index/issues">Report it on GitHub</a>.
+  </div>
+</footer>
+<script src="assets/practices.js"></script>
+</body>
+</html>
