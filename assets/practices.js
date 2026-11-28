@@ -1,10 +1,19 @@
 (function () {
   "use strict";
-  var PAGE = 50;
+  var PAGE = 50, NCOL = 8;
   var all = [], shown = PAGE, col = {};
   var sortKey = null, sortDir = null;
   var el = function (id) { return document.getElementById(id); };
-  var q = el("q"), icbSel = el("icb"), bpf = el("bpf"), dmf = el("dmf"), rows = el("rows"), count = el("count"), more = el("more");
+  var q = el("q"), icbSel = el("icb"), rows = el("rows"), count = el("count"), more = el("more");
+  var FILTERS = [["bpf", "bp"], ["dmf", "hba1c"], ["ctf", "cont"], ["cff", "conf"]].map(function (f) { return { node: el(f[0]), p: f[1] }; });
+
+  var MEASURES = {
+    bp: { label: "Blood pressure control", what: "Controlled, 2023-24 to 2025-26", pct: "bp_control_pct" },
+    hba1c: { label: "Diabetes control", what: "Controlled, 2023-24 to 2025-26", pct: "hba1c_control_pct" },
+    cont: { label: "Continuity: sees their preferred professional", what: "Patients saying yes, 2024 to 2026", pct: "cont_pct" },
+    conf: { label: "Confidence managing their health", what: "Patients saying yes, 2024 to 2026", pct: "conf_pct" },
+    supp: { label: "Enough support from local services (shown, not counted)", what: "Patients saying yes, 2024 to 2026", pct: "supp_pct" }
+  };
 
   var CONDITIONS = [
     ["found_high_blood_pressure", "High blood pressure"],
@@ -21,8 +30,11 @@
   var SORTS = {
     name: { col: "practice_name", text: true, first: "asc", label: "practice name", asc: "A to Z", desc: "Z to A" },
     list: { col: "registered_patients", first: "desc", label: "registered patients", asc: "smallest first", desc: "largest first" },
-    bp: { col: "bp_gap_points", first: "desc", label: "blood pressure control", asc: "lowest first", desc: "highest first" },
-    hba1c: { col: "hba1c_gap_points", first: "desc", label: "diabetes control", asc: "lowest first", desc: "highest first" }
+    count: { summary: true, first: "desc", label: "summary", desc: "most measures above expected first", asc: "most measures below expected first" },
+    bp: { col: "bp_gap_points", cat: "bp_category", first: "desc", label: "blood pressure control", asc: "lowest first", desc: "highest first" },
+    hba1c: { col: "hba1c_gap_points", cat: "hba1c_category", first: "desc", label: "diabetes control", asc: "lowest first", desc: "highest first" },
+    cont: { col: "cont_gap_points", cat: "cont_category", first: "desc", label: "continuity", asc: "lowest first", desc: "highest first" },
+    conf: { col: "conf_gap_points", cat: "conf_category", first: "desc", label: "confidence", asc: "lowest first", desc: "highest first" }
   };
 
   function esc(s) {
@@ -32,6 +44,7 @@
   }
   function v(r, name) { return r[col[name]]; }
   function signed(x) { return x == null ? "" : (x > 0 ? "+" : "") + x.toFixed(1); }
+  function pct(x) { return x == null ? "" : x.toFixed(1) + "%"; }
   function chipClass(cat) {
     if (cat === "Above expected") return "above";
     if (cat === "Below expected") return "below";
@@ -46,42 +59,87 @@
     if (x <= 1.25) return "Higher than expected";
     return "Much higher than expected";
   }
-  function controlCell(r, p) {
+  function summaryCell(r) {
+    var n = v(r, "measures_with_result"), a = v(r, "measures_above"), b = v(r, "measures_below");
+    if (!n) return '<span class="sub">No results</span>';
+    return '<span class="chip ' + (a ? "above" : "close") + '">' + a + ' above</span> <span class="chip ' + (b ? "below" : "close") + '">' + b + " below</span>" +
+      '<br><span class="sub">of ' + n + " measured</span>";
+  }
+  function measureCell(r, p) {
     var gap = v(r, p + "_gap_points"), cat = v(r, p + "_category");
     if (gap == null) return '<span class="chip close">' + esc(cat || "Not available") + "</span>";
     return '<span class="num">' + signed(gap) + '</span> <span class="sub num">(' + signed(v(r, p + "_gap_low")) + " to " + signed(v(r, p + "_gap_high")) +
       ')</span><br><span class="chip ' + chipClass(cat) + '">' + esc(cat) + "</span>";
   }
-  function controlTable(r, p, label) {
-    var actual = v(r, p + "_control_pct");
-    if (actual == null) return "<h4>" + label + "</h4><p class='sub'>Too few eligible patients to show.</p>";
-    return "<h4>" + label + "</h4><table>" +
-      "<tr><td>Controlled, 2023-24 to 2025-26</td><td class='num'>" + actual.toFixed(1) + "%</td></tr>" +
-      "<tr><td>Expected for its patients</td><td class='num'>" + v(r, p + "_expected_pct").toFixed(1) + "%</td></tr>" +
+  function measureTable(r, p) {
+    var m = MEASURES[p], actual = v(r, m.pct);
+    if (actual == null) return "<h4>" + m.label + "</h4><p class='sub'>Too few patients or responses to show.</p>";
+    var ya = v(r, p + "_years_above_of_3");
+    return "<h4>" + m.label + "</h4><table>" +
+      "<tr><td>" + m.what + "</td><td class='num'>" + pct(actual) + "</td></tr>" +
+      "<tr><td>Expected for its patients</td><td class='num'>" + pct(v(r, p + "_expected_pct")) + "</td></tr>" +
       "<tr><td>Difference (95% range)</td><td class='num'>" + signed(v(r, p + "_gap_points")) + " (" + signed(v(r, p + "_gap_low")) + " to " + signed(v(r, p + "_gap_high")) + ")</td></tr>" +
-      "<tr><td>Years above expected</td><td class='num'>" + (v(r, p + "_years_above_of_3") == null ? "" : v(r, p + "_years_above_of_3") + " of 3") + "</td></tr>" +
+      "<tr><td>Years above expected</td><td class='num'>" + (ya == null ? "" : ya + " of 3") + "</td></tr>" +
+      "<tr><td>Result</td><td class='num'>" + esc(v(r, p + "_category")) + "</td></tr>" +
       "</table>";
+  }
+  function contextTable(r) {
+    function row(label, a, e) {
+      return "<tr><td>" + label + "</td><td class='num'>" + (a == null ? "Not available" : pct(a) + (e == null ? "" : " (expected " + pct(e) + ")")) + "</td></tr>";
+    }
+    return "<h4>Health and frailty, for context (not counted)</h4><table>" +
+      row("Day-to-day activities limited a lot by a condition, 2024 to 2026", v(r, "limited_a_lot_pct"), v(r, "limited_a_lot_expected_pct")) +
+      row("Living with frailty (two or more problems), 2026", v(r, "frailty_2026_pct"), v(r, "frailty_2026_expected_pct")) +
+      "</table><p class='sub'>Shares of survey respondents. Higher than expected means patients report more ill health than similar populations do.</p>";
   }
   function detailHtml(r) {
     var reg = "<h4>Disease found: on the register against expected, 2025-26</h4><table>" + CONDITIONS.map(function (c) {
       var x = v(r, c[0]);
       return "<tr><td>" + c[1] + "</td><td class='num'>" + (x == null ? "" : x.toFixed(2) + " &middot; ") + band(x) + "</td></tr>";
     }).join("") + "</table><p class='sub'>Higher is not simply better: see the method.</p>";
-    var lab = v(r, "lab_issue_flag") ? "<p class='sub'><strong>Note:</strong> this practice may use a laboratory affected by the HbA1c analyser issue, so its diabetes result is uncertain.</p>" : "";
-    return '<div class="detailgrid"><div>' + controlTable(r, "bp", "Blood pressure control") + "</div><div>" +
-      controlTable(r, "hba1c", "Diabetes control") + lab + "</div><div>" + reg + "</div></div>";
+    var lab = v(r, "lab_issue_flag") ? "<p class='sub'><strong>Note:</strong> this practice may use a laboratory affected by the HbA1c analyser issue, so its diabetes result is uncertain and not counted.</p>" : "";
+    var conf = v(r, "conf_category") === "Close to expected" ? "<p class='sub'>Confidence rarely differs clearly at single-practice level: see the method.</p>" : "";
+    return '<div class="detailgrid">' +
+      "<div>" + measureTable(r, "bp") + "</div>" +
+      "<div>" + measureTable(r, "hba1c") + lab + "</div>" +
+      "<div>" + measureTable(r, "cont") + "</div>" +
+      "<div>" + measureTable(r, "conf") + conf + "</div>" +
+      "<div>" + measureTable(r, "supp") + "</div>" +
+      "<div>" + contextTable(r) + "</div>" +
+      "<div>" + reg + "</div></div>";
   }
-  function matches(r, terms, icb, bp, dm) {
+  function matches(r, terms, icb) {
     if (icb && v(r, "icb") !== icb) return false;
-    if (bp && v(r, "bp_category") !== bp) return false;
-    if (dm && v(r, "hba1c_category") !== dm) return false;
+    for (var i = 0; i < FILTERS.length; i++) {
+      var f = FILTERS[i];
+      if (f.node.value && v(r, f.p + "_category") !== f.node.value) return false;
+    }
     if (!terms) return true;
     var hay = (v(r, "practice_name") + " " + v(r, "practice_code") + " " + v(r, "pcn") + " " + v(r, "icb")).toLowerCase();
     return terms.every(function (t) { return hay.indexOf(t) !== -1; });
   }
+  function sortValue(r, s) {
+    if (s.cat) {
+      var c = v(r, s.cat);
+      if (c && c.indexOf("Uncertain") === 0) return null;   // laboratory issue: shown, but sorted after reliable results
+    }
+    return v(r, s.col);
+  }
+  function compare(s, dir) {
+    if (s.summary) {
+      var first = dir === "desc" ? "measures_above" : "measures_below", then = dir === "desc" ? "measures_below" : "measures_above";
+      return function (a, b) { return (v(b, first) - v(a, first)) || (v(a, then) - v(b, then)); };
+    }
+    var sign = dir === "asc" ? 1 : -1;
+    return function (a, b) {
+      var x = sortValue(a, s), y = sortValue(b, s);
+      if (x == null || y == null) return (x == null) - (y == null);
+      return sign * (s.text ? String(x).localeCompare(String(y), "en-GB") : x - y);
+    };
+  }
   function render() {
     var terms = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    var list = all.filter(function (r) { return matches(r, terms.length ? terms : null, icbSel.value, bpf.value, dmf.value); });
+    var list = all.filter(function (r) { return matches(r, terms.length ? terms : null, icbSel.value); });
     if (sortKey) list.sort(compare(SORTS[sortKey], sortDir));
     count.textContent = list.length.toLocaleString("en-GB") + " of " + all.length.toLocaleString("en-GB") + " practices" +
       (sortKey ? ", sorted by " + SORTS[sortKey].label + ", " + SORTS[sortKey][sortDir] : "");
@@ -90,13 +148,16 @@
       return "<tr>" +
         '<td><div class="pname">' + esc(v(r, "practice_name")) + '</div><div class="sub">' + esc(v(r, "practice_code")) + " &middot; " + esc(v(r, "pcn")) + "<br>" + esc(v(r, "icb")) + "</div></td>" +
         '<td class="num">' + (v(r, "registered_patients") || 0).toLocaleString("en-GB") + "</td>" +
-        "<td>" + controlCell(r, "bp") + "</td>" +
-        "<td>" + controlCell(r, "hba1c") + "</td>" +
+        "<td>" + summaryCell(r) + "</td>" +
+        "<td>" + measureCell(r, "bp") + "</td>" +
+        "<td>" + measureCell(r, "hba1c") + "</td>" +
+        "<td>" + measureCell(r, "cont") + "</td>" +
+        "<td>" + measureCell(r, "conf") + "</td>" +
         '<td><button class="details" aria-expanded="false" aria-controls="' + id + '">Show</button></td>' +
         "</tr>" +
-        '<tr class="detail" id="' + id + '" hidden><td colspan="5">' + detailHtml(r) + "</td></tr>";
+        '<tr class="detail" id="' + id + '" hidden><td colspan="' + NCOL + '">' + detailHtml(r) + "</td></tr>";
     }).join("");
-    rows.innerHTML = html || '<tr><td colspan="5">No practices match. Try a shorter search.</td></tr>';
+    rows.innerHTML = html || '<tr><td colspan="' + NCOL + '">No practices match. Try a shorter search.</td></tr>';
     more.hidden = list.length <= shown;
   }
   rows.addEventListener("click", function (e) {
@@ -108,14 +169,6 @@
     b.setAttribute("aria-expanded", String(open));
     b.textContent = open ? "Hide" : "Show";
   });
-  function compare(s, dir) {
-    var sign = dir === "asc" ? 1 : -1;
-    return function (a, b) {
-      var x = v(a, s.col), y = v(b, s.col);
-      if (x == null || y == null) return (x == null) - (y == null);
-      return sign * (s.text ? String(x).localeCompare(String(y), "en-GB") : x - y);
-    };
-  }
   var sortButtons = Array.prototype.slice.call(document.querySelectorAll("button.sort"));
   function showSort() {
     sortButtons.forEach(function (b) {
@@ -136,8 +189,8 @@
     });
   });
   function reset() { shown = PAGE; render(); }
-  [q].forEach(function (x) { x.addEventListener("input", reset); });
-  [icbSel, bpf, dmf].forEach(function (x) { x.addEventListener("change", reset); });
+  q.addEventListener("input", reset);
+  [icbSel].concat(FILTERS.map(function (f) { return f.node; })).forEach(function (x) { x.addEventListener("change", reset); });
   more.addEventListener("click", function () { shown += PAGE; render(); });
 
   fetch("data/practices.json").then(function (r) { return r.json(); }).then(function (data) {

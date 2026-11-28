@@ -33,6 +33,10 @@
     <tr><th>Measure</th><th>What it shows</th><th>Years</th></tr>
     <tr><td>Blood pressure control</td><td>People aged 79 or under on the high blood pressure register whose last blood pressure in the past year was 140/90 or less (QOF indicator HYP008), out of everyone eligible. People the practice excluded from the indicator are counted as not controlled, so excluding patients does not improve a result.</td><td>2023-24 to 2025-26, pooled</td></tr>
     <tr><td>Diabetes control</td><td>People with diabetes, without moderate or severe frailty, whose last HbA1c in the past year was 58 mmol/mol or less (QOF indicator DM020), out of everyone eligible, again counting excluded patients as not controlled.</td><td>2023-24 to 2025-26, pooled</td></tr>
+    <tr><td>Continuity</td><td>Patients who say they see or speak to their preferred GP or healthcare professional always, almost always or a lot of the time, out of those with a preference who tried (GP Patient Survey). Continuity has the clearest link of any of these measures with fewer emergency admissions.</td><td>2024 to 2026 surveys, pooled</td></tr>
+    <tr><td>Confidence</td><td>Patients with a long-term condition who feel very or fairly confident managing issues caused by it (GP Patient Survey).</td><td>2024 to 2026 surveys, pooled</td></tr>
+    <tr><td>Enough support (shown, not counted)</td><td>Patients with a long-term condition who had enough support from local services or organisations to manage it. Shown for each practice but not counted in the summary: it moves with confidence and continuity, and it covers services beyond the practice.</td><td>2024 to 2026 surveys, pooled</td></tr>
+    <tr><td>Health and frailty (context)</td><td>Survey respondents whose conditions limit their day-to-day activities a lot (2024 to 2026), and respondents living with frailty (two or more problems, 2026 only), each against expected. Shown for context, not counted: they mostly describe who a practice's patients are.</td><td>2024 to 2026</td></tr>
     <tr><td>Disease found</td><td>People on the practice register for eight conditions (high blood pressure, diabetes, coronary heart disease, stroke and TIA, atrial fibrillation, COPD, asthma, dementia), compared with the number expected for its patients.</td><td>2025-26</td></tr>
   </table>
 
@@ -43,20 +47,25 @@
     <li>ethnicity of the areas where patients live (Census 2021);</li>
     <li>income and employment deprivation, and distance to services (Indices of Deprivation 2025), weighted by where each practice's patients live;</li>
     <li>recorded smoking;</li>
-    <li>for registers only, "list inflation": areas where more people are registered with GPs than actually live there, which makes rates per registered patient look low.</li>
+    <li>for registers only, "list inflation": areas where more people are registered with GPs than actually live there, which makes rates per registered patient look low;</li>
+    <li>for confidence and support only, the share of patients whose conditions limit their day-to-day activities a lot. Healthier patients tend to feel more confident, and without this a practice with healthier patients would look better than it is.</li>
   </ul>
-  <p>The models deliberately do not allow for anything the practice controls, such as staffing or how it organises care, because those are part of what the comparison is meant to show.</p>
+  <p>The models deliberately do not allow for anything the practice controls, such as staffing, size or how it organises care, because those are part of what the comparison is meant to show. Larger practices tend to have lower continuity, and that shows in their results.</p>
 
   <h2>How to read the results</h2>
-  <h3>Control: points above or below expected</h3>
-  <p>A practice with 76% of people controlled against an expected 70% is 6 points above expected. Each figure comes with a 95% range showing how much it could move by chance alone.</p>
+  <h3>Points above or below expected</h3>
+  <p>A practice with 76% of people controlled against an expected 70% is 6 points above expected. The same applies to the survey measures, using the share of patients saying yes. Each figure comes with a 95% range showing how much it could move by chance alone.</p>
+  <p>How much a measure moves by chance is judged from how much practices' results move from one year to the next, not from the number of patients alone. The part of a practice's difference that repeats from year to year is treated as real; the rest is treated as chance. This allows for the same patients appearing in every year of QOF, and for the way the survey is weighted.</p>
   <p>A practice is only described as <strong>above expected</strong> or <strong>below expected</strong> when all three of these hold:</p>
   <ul>
-    <li><strong>Large enough to matter:</strong> at least 5 points from expected, after allowing for the extra chance variation in smaller practices. Five points is roughly the typical real difference between practices.</li>
-    <li><strong>Statistically clear:</strong> the 95% range does not include zero.</li>
+    <li><strong>Large enough to matter:</strong> at least three quarters of the typical real difference between practices on that measure, after allowing for chance. That is about 5 points for blood pressure control, 4 for diabetes control, 10 for continuity and 2 for confidence, so the label is equally hard to get on each.</li>
+    <li><strong>Likely to be real:</strong> at least a 95% chance that the practice really is on that side of expected, and a 95% range that does not include zero. Measures that move a lot by chance need stronger evidence.</li>
     <li><strong>Persistent:</strong> on the same side of expected in at least two of the three years.</li>
   </ul>
   <p>Everything else is shown as <strong>close to expected</strong>. Most practices are in this group, and that is normal.</p>
+  <p><strong>Confidence rarely differs clearly at single-practice level.</strong> Only about one practice in forty is above or below expected on it. A practice's confidence result hardly repeats from one year to the next once patients' health is allowed for, so most of the difference between practices is chance. Results for groups of practices, such as neighbourhoods, are likely to be more informative.</p>
+  <h3>The summary</h3>
+  <p>The summary looks at four measures: blood pressure control, diabetes control, continuity and confidence. It shows how many of those have a result for the practice, and how many are above and below expected. It does not add them into a single score, so a practice that is above on one measure and below on another shows both. Diabetes results marked uncertain because of the laboratory issue are not counted.</p>
   <h3>Disease found: ratio to expected</h3>
   <p>A ratio of 1.10 means 10% more people on the register than expected for the practice's patients. Ratios are shown in bands: much lower (below 0.75), lower (0.75 to 0.9), about as expected (0.9 to 1.1), higher (1.1 to 1.25) and much higher (above 1.25).</p>
   <p><strong>Higher is not simply better.</strong> A register above expected can mean good case finding, a population with more illness than the model can see, or over-recording. A register below expected can mean undiagnosed disease, or a healthier population than expected. These results are a reason to ask questions, not answers in themselves.</p>
@@ -64,9 +73,9 @@
   <h2>How well the method holds up</h2>
   <ul>
     <li><strong>Same measure, different source:</strong> blood pressure and diabetes control from QOF agree closely with the same measures from the CVDPREVENT audit and the National Diabetes Audit (correlations of 0.96 and 0.93 after adjustment).</li>
-    <li><strong>Stable over time:</strong> a practice's adjusted control one year correlates 0.76 with the next. Register ratios are very stable (0.97 year to year for diabetes), because registers change slowly.</li>
+    <li><strong>Stable over time:</strong> how closely a practice's difference from expected in one year matches the next: blood pressure control 0.73, diabetes control 0.72, continuity 0.60, support 0.22, confidence 0.12. Pooling three years makes the first three dependable (0.82 to 0.89); confidence stays weak (0.30). Register ratios are very stable (0.97 year to year for diabetes), because registers change slowly.</li>
     <li><strong>Different regions:</strong> models fitted without one region give very similar results for that region's practices, except in London, where results need more caution because its population mix is outside the range of the rest of England.</li>
-    <li><strong>Different things are different:</strong> practices that do well on blood pressure control only partly overlap with those that do well on diabetes control (correlation 0.43). There is no single "good practice" measure, which is why results are shown separately and not combined into a score or league table.</li>
+    <li><strong>Different things are different:</strong> practices that do well on blood pressure control only partly overlap with those that do well on diabetes control (correlation 0.49), and the survey measures overlap with control even less (0.12 to 0.21). Continuity and confidence go together more (0.37). There is no single "good practice" measure, which is why the summary counts results rather than adding them into a score.</li>
   </ul>
 
   <h2 id="limits">What the results cannot tell you</h2>
@@ -79,15 +88,17 @@
 
   <h2>Known issues</h2>
   <ul>
-    <li><strong>Laboratory issue affecting HbA1c results.</strong> Some hospital laboratories used an HbA1c analyser that was reported to read high, affecting results in 2024-25 and 2025-26. Practices that may be affected are flagged and their diabetes results are marked "uncertain". The flag is approximate, because it is based on practice postcodes rather than which laboratory each practice actually uses, and it covers about 12% of practices.</li>
+    <li><strong>Laboratory issue affecting HbA1c results.</strong> Some hospital laboratories used an HbA1c analyser that was reported to read high, affecting results in 2024-25 and 2025-26. Practices that may be affected are flagged and their diabetes results are marked "uncertain". The flag is approximate, because it is based on practice postcodes rather than which laboratory each practice actually uses, and it covers about 12% of practices. The faulty readings added milder cases to diabetes registers, which pushes control up. These diabetes results are not counted in the summary and are sorted after the others.</li>
     <li><strong>Change in the blood pressure indicator.</strong> The value of the QOF blood pressure indicator rose sharply in 2025-26, which may have changed how practices recorded and prioritised it that year. Pooling three years reduces the effect.</li>
     <li><strong>Practice changes.</strong> Practices that merged, split or changed code during the period may show incomplete or misleading results.</li>
-    <li><strong>Small practices.</strong> Practices with fewer than 1,000 registered patients, or fewer than 100 people eligible for an indicator, are left out of that measure.</li>
+    <li><strong>Small practices.</strong> Practices with fewer than 1,000 registered patients, or fewer than 100 people eligible for an indicator, are left out of that measure. Survey years with fewer than 10 responses to a question are left out.</li>
+    <li><strong>Survey changes.</strong> The GP Patient Survey changed its questions in 2024, so earlier years are not used. The survey asks a sample of patients, and its results are weighted to match each practice's population.</li>
   </ul>
 
   <h2>Data sources</h2>
   <ul>
     <li>Quality and Outcomes Framework (QOF), 2023-24 to 2025-26, NHS England.</li>
+    <li>GP Patient Survey, 2024 to 2026, NHS England.</li>
     <li>Patients registered at a GP practice, April 2026, NHS England.</li>
     <li>English Indices of Deprivation 2025, Ministry of Housing, Communities and Local Government.</li>
     <li>Census 2021 ethnic group, Office for National Statistics.</li>
@@ -95,7 +106,7 @@
   <p>All are published under the Open Government Licence. No patient-level data and no restricted data are used. The full results can be <a href="data/practices.csv">downloaded as a spreadsheet file (CSV)</a>.</p>
 
   <h2>Version and corrections</h2>
-  <p>Beta version, November 2026. If you think a result is wrong, for example because of a practice merger or a data problem, please <a href="https://github.com/JagMun/Index/issues">report it on GitHub</a>.</p>
+  <p>Beta version, November 2026. Updated 28 November 2026: continuity, confidence and the summary added; ranges now based on how much results move from year to year. If you think a result is wrong, for example because of a practice merger or a data problem, please <a href="https://github.com/JagMun/Index/issues">report it on GitHub</a>.</p>
 </div>
 </main>
 <footer>
