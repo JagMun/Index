@@ -159,6 +159,7 @@
     }).join("");
     rows.innerHTML = html || '<tr><td colspan="' + NCOL + '">No practices match. Try a shorter search.</td></tr>';
     more.hidden = list.length <= shown;
+    snapPadding();
   }
   rows.addEventListener("click", function (e) {
     var b = e.target.closest("button.details");
@@ -188,6 +189,11 @@
       reset();
     });
   });
+  function snapPadding() {
+    var w = document.querySelector(".tablewrap"), th = document.querySelector("table.practices thead th");
+    if (w && th) w.style.scrollPaddingLeft = th.offsetWidth + "px";
+  }
+  window.addEventListener("resize", snapPadding);
   function reset() { shown = PAGE; render(); }
   q.addEventListener("input", reset);
   [icbSel].concat(FILTERS.map(function (f) { return f.node; })).forEach(function (x) { x.addEventListener("change", reset); });
