@@ -146,7 +146,7 @@
     var html = list.slice(0, shown).map(function (r, i) {
       var id = "d" + i;
       return "<tr>" +
-        '<td><div class="pname">' + esc(v(r, "practice_name")) + '</div><div class="sub">' + esc(v(r, "practice_code")) + " &middot; " + esc(v(r, "pcn")) + "<br>" + esc(v(r, "icb")) + "</div></td>" +
+        '<td><div class="pname">' + esc(v(r, "practice_name")) + '</div><div class="sub">' + esc(v(r, "practice_code")) + " &middot; <a href='neighbourhoods.html?q=" + encodeURIComponent(v(r, "pcn")) + "'>" + esc(v(r, "pcn")) + "</a><br>" + esc(v(r, "icb")) + "</div></td>" +
         '<td class="num">' + (v(r, "registered_patients") || 0).toLocaleString("en-GB") + "</td>" +
         "<td>" + summaryCell(r) + "</td>" +
         "<td>" + measureCell(r, "bp") + "</td>" +

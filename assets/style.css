@@ -107,3 +107,4 @@ tr.detail td { background: #fbfbfc; }
   .controls input, .controls select, .controls input[type="search"] { min-width: 0; width: 100%; }
   nav a { margin-left: 0.8rem; }
 }
+.scroll { overflow-x: auto; }

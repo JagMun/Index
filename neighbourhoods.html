@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Neighbourhood results | Neighbourhood Health Index (beta)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-level="pcn">
+<header class="site">
+  <div class="inner">
+    <a class="brand" href="./">Neighbourhood Health Index <span>beta</span></a>
+    <nav>
+      <a href="./">Home</a>
+      <a href="practices.html">Practices</a>
+      <a href="neighbourhoods.html" aria-current="page">Neighbourhoods</a>
+      <a href="icbs.html">ICBs</a>
+      <a href="method.html">Method</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>Neighbourhood results</h1>
+  <p class="lede prose">The same four measures for each neighbourhood, using primary care networks (PCNs) as neighbourhoods. Each neighbourhood is scored by adding up its practices' patients and survey answers, then applying the same rules as for practices. Select a neighbourhood for its full figures and how each of its practices did.</p>
+  <div class="notice">There is no national list of neighbourhoods yet. ICBs are agreeing neighbourhood footprints locally, typically around 50,000 people, the scale of a PCN, so PCNs (April 2026) are the nearest national stand-in. A neighbourhood's result is an average: it can hide large differences between its practices.</div>
+
+  <h2>Where the differences sit</h2>
+  <p class="prose">For each measure, how the real differences between practices split between the ICB, the neighbourhood (PCN) and the practice itself, after allowing for who the patients are and for chance.</p>
+  <div class="scroll"><table class="simple levels"><thead><tr><th scope="col">Measure</th><th scope="col" class="num">ICB</th><th scope="col" class="num">Neighbourhood</th><th scope="col" class="num">Practice</th></tr></thead><tbody id="levels"></tbody></table></div>
+  <p class="legend">Most of the difference is between practices in the same neighbourhood. Measures from other sources are shown for comparison: bowel and breast screening are run by national programmes organised by area, so more of their difference sits with the neighbourhood and ICB, as you would expect. See the <a href="method.html#levels">method</a>.</p>
+
+  <h2>All neighbourhoods</h2>
+  <div class="controls">
+    <label>Search neighbourhood, code or ICB
+      <input type="search" id="q" placeholder="e.g. Penwith or Truro" autocomplete="off">
+    </label>
+    <label>Integrated care board
+      <select id="icb"><option value="">All of England</option></select>
+    </label>
+    <label>Blood pressure control
+      <select id="bpf">
+        <option value="">Any</option>
+        <option>Above expected</option>
+        <option>Close to expected</option>
+        <option>Below expected</option>
+      </select>
+    </label>
+    <label>Diabetes control
+      <select id="dmf">
+        <option value="">Any</option>
+        <option>Above expected</option>
+        <option>Close to expected</option>
+        <option>Below expected</option>
+        <option>Uncertain (laboratory issue)</option>
+      </select>
+    </label>
+    <label>Continuity
+      <select id="ctf">
+        <option value="">Any</option>
+        <option>Above expected</option>
+        <option>Close to expected</option>
+        <option>Below expected</option>
+      </select>
+    </label>
+    <label>Confidence
+      <select id="cff">
+        <option value="">Any</option>
+        <option>Above expected</option>
+        <option>Close to expected</option>
+        <option>Below expected</option>
+      </select>
+    </label>
+  </div>
+  <p class="count" id="count">Loading results...</p>
+
+  <div class="tablewrap">
+    <table class="practices">
+      <thead>
+        <tr>
+          <th scope="col"><button class="sort" data-sort="name">Neighbourhood (PCN)</button></th>
+          <th scope="col"><button class="sort" data-sort="practices">Practices</button></th>
+          <th scope="col"><button class="sort" data-sort="list">Registered patients</button></th>
+          <th scope="col"><button class="sort" data-sort="count">Summary<br><span class="sub">of four measures</span></button></th>
+          <th scope="col"><button class="sort" data-sort="bp">Blood pressure control<br><span class="sub">points against expected</span></button></th>
+          <th scope="col"><button class="sort" data-sort="hba1c">Diabetes control<br><span class="sub">points against expected</span></button></th>
+          <th scope="col"><button class="sort" data-sort="cont">Continuity<br><span class="sub">points against expected</span></button></th>
+          <th scope="col"><button class="sort" data-sort="conf">Confidence<br><span class="sub">points against expected</span></button></th>
+          <th scope="col"><span class="sub">Details</span></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <button class="more" id="more" hidden>Show more neighbourhoods</button>
+
+  <p class="legend">Neighbourhoods are listed by integrated care board and name. Select a column heading to sort by it, again to reverse the order, and a third time to go back. "Above" and "below expected" compare a neighbourhood with other neighbourhoods, using the real spread between neighbourhoods on each measure, so the bar is lower than for single practices. Confidence still rarely differs clearly at this level. Diabetes control uses only practices without the laboratory issue; it is marked uncertain where affected practices hold more than half the neighbourhood's diabetes patients. Figures in brackets are 95% ranges. Download all results as a <a href="data/pcns.csv">spreadsheet file (CSV)</a>.</p>
+</main>
+<footer>
+  <div class="inner">
+    Independent analysis by Jag Mundra. Not produced or endorsed by NHS England or any NHS body.
+    Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.
+    Spotted a problem? <a href="https://github.com/JagMun/Index/issues">Report it on GitHub</a>.
+  </div>
+</footer>
+<script src="assets/levels.js"></script>
+</body>
+</html>
