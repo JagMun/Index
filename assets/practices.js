@@ -4,7 +4,8 @@
   var all = [], shown = PAGE, col = {};
   var sortKey = null, sortDir = null;
   var el = function (id) { return document.getElementById(id); };
-  var q = el("q"), icbSel = el("icb"), rows = el("rows"), count = el("count"), more = el("more");
+  var q = el("q"), icbSel = el("icb"), szSel = el("szf"), rows = el("rows"), count = el("count"), more = el("more");
+  var sizeCuts = [0, 0];   // list-size quarters, set when the data loads
   var FILTERS = [["bpf", "bp"], ["dmf", "hba1c"], ["ctf", "cont"], ["cff", "conf"]].map(function (f) { return { node: el(f[0]), p: f[1] }; });
 
   var MEASURES = {
@@ -108,8 +109,11 @@
       "<div>" + contextTable(r) + "</div>" +
       "<div>" + reg + "</div></div>";
   }
+  function sizeBand(r) { var x = v(r, "registered_patients") || 0; return x < sizeCuts[0] ? "small" : x > sizeCuts[1] ? "large" : "middle"; }
+  var SIZE_LABEL = { small: "smaller quarter", middle: "middle half", large: "larger quarter" };
   function matches(r, terms, icb) {
     if (icb && v(r, "icb") !== icb) return false;
+    if (szSel.value && sizeBand(r) !== szSel.value) return false;
     for (var i = 0; i < FILTERS.length; i++) {
       var f = FILTERS[i];
       if (f.node.value && v(r, f.p + "_category") !== f.node.value) return false;
@@ -146,8 +150,8 @@
     var html = list.slice(0, shown).map(function (r, i) {
       var id = "d" + i;
       return "<tr>" +
-        '<td><div class="pname">' + esc(v(r, "practice_name")) + '</div><div class="sub">' + esc(v(r, "practice_code")) + " &middot; <a href='neighbourhoods.html?q=" + encodeURIComponent(v(r, "pcn")) + "'>" + esc(v(r, "pcn")) + "</a><br>" + esc(v(r, "icb")) + "</div></td>" +
-        '<td class="num">' + (v(r, "registered_patients") || 0).toLocaleString("en-GB") + "</td>" +
+        '<td><div class="pname">' + esc(v(r, "practice_name")) + '</div><div class="sub">' + esc(v(r, "practice_code")) + " &middot; " + (String(v(r, "pcn")).toLowerCase() === "unallocated" ? "Not in a PCN" : "<a href='neighbourhoods.html?q=" + encodeURIComponent(v(r, "pcn")) + "'>" + esc(v(r, "pcn")) + "</a>") + "<br>" + esc(v(r, "icb")) + "</div></td>" +
+        '<td class="num">' + (v(r, "registered_patients") || 0).toLocaleString("en-GB") + '<div class="sub">' + SIZE_LABEL[sizeBand(r)] + "</div></td>" +
         "<td>" + summaryCell(r) + "</td>" +
         "<td>" + measureCell(r, "bp") + "</td>" +
         "<td>" + measureCell(r, "hba1c") + "</td>" +
@@ -196,12 +200,18 @@
   window.addEventListener("resize", snapPadding);
   function reset() { shown = PAGE; render(); }
   q.addEventListener("input", reset);
-  [icbSel].concat(FILTERS.map(function (f) { return f.node; })).forEach(function (x) { x.addEventListener("change", reset); });
+  [icbSel, szSel].concat(FILTERS.map(function (f) { return f.node; })).forEach(function (x) { x.addEventListener("change", reset); });
   more.addEventListener("click", function () { shown += PAGE; render(); });
 
   fetch("data/practices.json").then(function (r) { return r.json(); }).then(function (data) {
     data.columns.forEach(function (c, i) { col[c] = i; });
     all = data.rows;
+    var sizes = all.map(function (r) { return v(r, "registered_patients") || 0; }).sort(function (a, b) { return a - b; });
+    sizeCuts = [sizes[Math.floor(sizes.length / 4)], sizes[Math.floor(3 * sizes.length / 4)]];
+    var r100 = function (x) { return (Math.round(x / 100) * 100).toLocaleString("en-GB"); };
+    szSel.insertAdjacentHTML("beforeend", '<option value="small">Smaller quarter (under ' + r100(sizeCuts[0]) + ' patients)</option>' +
+      '<option value="middle">Middle half (' + r100(sizeCuts[0]) + ' to ' + r100(sizeCuts[1]) + ')</option>' +
+      '<option value="large">Larger quarter (over ' + r100(sizeCuts[1]) + ' patients)</option>');
     var icbs = Array.from(new Set(all.map(function (r) { return v(r, "icb"); }))).sort();
     icbSel.insertAdjacentHTML("beforeend", icbs.map(function (x) { return "<option>" + esc(x) + "</option>"; }).join(""));
     var params = new URLSearchParams(location.search);
