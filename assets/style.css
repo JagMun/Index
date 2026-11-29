@@ -117,3 +117,9 @@ tr.detail td { background: #fbfbfc; }
   nav a { margin-left: 0.8rem; }
 }
 .scroll { overflow-x: auto; }
+
+/* Wide screens: no inner box. The table area widens so the whole table fits, and the column names stick to the top
+   of the screen as the page scrolls. Narrower screens keep the scrolling box. */
+@media (min-width: 1380px) {
+  .tablewrap { overflow: visible; max-height: none; scroll-snap-type: none; width: 1320px; margin-left: calc((100% - 1320px) / 2); }
+}

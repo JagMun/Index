@@ -2,7 +2,7 @@
   "use strict";
   var LEVEL = document.body.getAttribute("data-level");   // "pcn" or "icb"
   var IS_PCN = LEVEL === "pcn";
-  var PAGE = 50, NCOL = IS_PCN ? 9 : 10;
+  var PAGE = 50, NCOL = IS_PCN ? 9 : 8;
   var all = [], members = {}, shown = PAGE, col = {};
   var sortKey = null, sortDir = null;
   var el = function (id) { return document.getElementById(id); };
@@ -140,9 +140,9 @@
         ? '<td><div class="pname">' + esc(v(r, "name")) + '</div><div class="sub">' + esc(v(r, "code")) + "<br>" + esc(v(r, "icb")) + "</div></td>"
         : '<td><div class="pname">' + esc(v(r, "name")) + "</div></td>";
       return "<tr>" + nameCell +
-        (IS_PCN ? "" : '<td class="num">' + v(r, "pcns") + "</td>") +
-        '<td class="num">' + v(r, "practices") + "</td>" +
-        '<td class="num">' + (v(r, "registered_patients") || 0).toLocaleString("en-GB") + "</td>" +
+        (IS_PCN
+          ? '<td class="num">' + v(r, "practices") + "</td>" + '<td class="num">' + (v(r, "registered_patients") || 0).toLocaleString("en-GB") + "</td>"
+          : '<td class="num">' + (v(r, "registered_patients") || 0).toLocaleString("en-GB") + '<div class="sub">' + v(r, "practices") + " practices &middot; " + v(r, "pcns") + " neighbourhoods</div></td>") +
         "<td>" + summaryCell(r) + "</td>" +
         "<td>" + measureCell(r, "bp") + "</td>" +
         "<td>" + measureCell(r, "hba1c") + "</td>" +
