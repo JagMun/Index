@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var PAGE = 50, NCOL = 8;
+  var PAGE = 50, NCOL = 9;
   var all = [], shown = PAGE, col = {};
   var sortKey = null, sortDir = null;
   var el = function (id) { return document.getElementById(id); };
@@ -35,7 +35,8 @@
     bp: { col: "bp_gap_points", cat: "bp_category", first: "desc", label: "blood pressure control", asc: "lowest first", desc: "highest first" },
     hba1c: { col: "hba1c_gap_points", cat: "hba1c_category", first: "desc", label: "diabetes control", asc: "lowest first", desc: "highest first" },
     cont: { col: "cont_gap_points", cat: "cont_category", first: "desc", label: "continuity", asc: "lowest first", desc: "highest first" },
-    conf: { col: "conf_gap_points", cat: "conf_category", first: "desc", label: "confidence", asc: "lowest first", desc: "highest first" }
+    conf: { col: "conf_gap_points", cat: "conf_category", first: "desc", label: "confidence", asc: "lowest first", desc: "highest first" },
+    frailty: { frailty: true, first: "desc", label: "frailty measures", desc: "most above expected first", asc: "most below expected first" }
   };
 
   function esc(s) {
@@ -46,6 +47,46 @@
   function v(r, name) { return r[col[name]]; }
   function signed(x) { return x == null ? "" : (x > 0 ? "+" : "") + x.toFixed(1); }
   function pct(x) { return x == null ? "" : x.toFixed(1) + "%"; }
+  function KEY(r) { return v(r, "practice_code"); }
+  // Frailty measures: shown beside the main four, not counted in the summary (data/frailty.json).
+  var FRAIL = [
+    ["bp80", "Blood pressure at 80 and over", "150/90 or less, 2023-24 to 2025-26"],
+    ["dmf", "Diabetes control with moderate or severe frailty", "HbA1c 75 or less, 2023-24 to 2025-26"],
+    ["dem", "Dementia care plan reviewed", "In the past year, 2023-24 to 2025-26"],
+    ["shing", "Shingles vaccine by 80", "Turned 80 in the year, vaccinated at 70 to 79"],
+    ["cplan", "Agreed a care plan", "Patients with conditions saying yes, 2024 to 2026"]
+  ];
+  var FCONTEXT = [
+    ["frec", "Frailty recorded among people with diabetes, 2023-24 to 2025-26"],
+    ["pall", "Palliative care register, share of the list, 2023-24 to 2025-26"]
+  ];
+  var frail = {}, fcol = {};
+  function fv(r, name) { var x = frail[KEY(r)]; return x ? x[fcol[name]] : null; }
+  function frailCell(r) {
+    var n = fv(r, "frailty_measured"), a = fv(r, "frailty_above"), b = fv(r, "frailty_below");
+    if (!n) return '<span class="sub">No results</span>';
+    return '<span class="chip ' + (a ? "above" : "close") + '">' + a + ' above</span> <span class="chip ' + (b ? "below" : "close") + '">' + b + " below</span>" +
+      '<br><span class="sub">of ' + n + " measured</span>";
+  }
+  function frailHtml(r) {
+    if (!frail[KEY(r)]) return "<h4>Frailty measures (shown, not counted)</h4><p class='sub'>Not available.</p>";
+    var rows = FRAIL.map(function (m) {
+      var p = m[0], a = fv(r, p + "_pct"), cat = fv(r, p + "_category");
+      if (a == null) return "<tr><td>" + m[1] + "<br><span class='sub'>" + m[2] + "</span></td><td class='num' colspan='4'>" + esc(cat || "Not available") + "</td></tr>";
+      var ya = fv(r, p + "_years_above_of_3");
+      return "<tr><td>" + m[1] + "<br><span class='sub'>" + m[2] + "</span></td><td class='num'>" + pct(a) + "</td><td class='num'>" + pct(fv(r, p + "_expected_pct")) + "</td>" +
+        "<td class='num'>" + signed(fv(r, p + "_gap_points")) + " <span class='sub'>(" + signed(fv(r, p + "_gap_low")) + " to " + signed(fv(r, p + "_gap_high")) + ")</span>" +
+        (ya == null ? "" : "<br><span class='sub'>" + ya + " of 3 years above</span>") + "</td>" +
+        "<td class='num'><span class='chip " + chipClass(cat) + "'>" + esc(cat) + "</span></td></tr>";
+    }).join("");
+    var ctx = FCONTEXT.map(function (m) {
+      var a = fv(r, m[0] + "_pct"), e = fv(r, m[0] + "_expected_pct");
+      return "<tr><td>" + m[1] + "</td><td class='num'>" + (a == null ? "Not available" : pct(a)) + "</td><td class='num'>" + (e == null ? "" : pct(e)) + "</td><td class='num' colspan='2'><span class='sub'>Context, no label</span></td></tr>";
+    }).join("");
+    return "<h4>Frailty measures (shown, not counted in the summary)</h4><table class='frail'>" +
+      "<tr><td></td><td class='num sub'>Actual</td><td class='num sub'>Expected</td><td class='num sub'>Difference (95% range)</td><td class='num sub'>Result</td></tr>" +
+      rows + ctx + "</table><p class='sub'>Same rules as the main measures. Frailty recorded and the palliative care register are recording measures, so higher is not simply better: coding frailty also allows the easier HbA1c target. See the <a href='method.html#frailty'>method</a>.</p>";
+  }
   function chipClass(cat) {
     if (cat === "Above expected") return "above";
     if (cat === "Below expected") return "below";
@@ -107,7 +148,8 @@
       "<div>" + measureTable(r, "conf") + conf + "</div>" +
       "<div>" + measureTable(r, "supp") + "</div>" +
       "<div>" + contextTable(r) + "</div>" +
-      "<div>" + reg + "</div></div>";
+      "<div>" + reg + "</div>" +
+      "<div class='wide'>" + frailHtml(r) + "</div></div>";
   }
   function sizeBand(r) { var x = v(r, "registered_patients") || 0; return x < sizeCuts[0] ? "small" : x > sizeCuts[1] ? "large" : "middle"; }
   var SIZE_LABEL = { small: "smaller quarter", middle: "middle half", large: "larger quarter" };
@@ -130,6 +172,14 @@
     return v(r, s.col);
   }
   function compare(s, dir) {
+    if (s.frailty) {
+      var f1 = dir === "desc" ? "frailty_above" : "frailty_below", f2 = dir === "desc" ? "frailty_below" : "frailty_above";
+      return function (a, b) {
+        var x = fv(a, f1), y = fv(b, f1);
+        if (x == null || y == null) return (x == null) - (y == null);
+        return (y - x) || (fv(a, f2) - fv(b, f2));
+      };
+    }
     if (s.summary) {
       var first = dir === "desc" ? "measures_above" : "measures_below", then = dir === "desc" ? "measures_below" : "measures_above";
       return function (a, b) { return (v(b, first) - v(a, first)) || (v(a, then) - v(b, then)); };
@@ -157,6 +207,7 @@
         "<td>" + measureCell(r, "hba1c") + "</td>" +
         "<td>" + measureCell(r, "cont") + "</td>" +
         "<td>" + measureCell(r, "conf") + "</td>" +
+        "<td>" + frailCell(r) + "</td>" +
         '<td><button class="details" aria-expanded="false" aria-controls="' + id + '">Show</button></td>' +
         "</tr>" +
         '<tr class="detail" id="' + id + '" hidden><td colspan="' + NCOL + '">' + detailHtml(r) + "</td></tr>";
@@ -203,7 +254,14 @@
   [icbSel, szSel].concat(FILTERS.map(function (f) { return f.node; })).forEach(function (x) { x.addEventListener("change", reset); });
   more.addEventListener("click", function () { shown += PAGE; render(); });
 
-  fetch("data/practices.json").then(function (r) { return r.json(); }).then(function (data) {
+  function loadFrailty(F, part) {
+    if (!F || !F[part]) return;
+    F[part].columns.forEach(function (c, i) { fcol[c] = i; });
+    F[part].rows.forEach(function (x) { frail[x[fcol.code]] = x; });
+  }
+  Promise.all([fetch("data/practices.json").then(function (r) { return r.json(); }),
+    fetch("data/frailty.json").then(function (r) { return r.json(); }).catch(function () { return null; })]).then(function (res) {
+    var data = res[0]; loadFrailty(res[1], "practices");
     data.columns.forEach(function (c, i) { col[c] = i; });
     all = data.rows;
     var sizes = all.map(function (r) { return v(r, "registered_patients") || 0; }).sort(function (a, b) { return a - b; });

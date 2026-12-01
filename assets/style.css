@@ -109,6 +109,9 @@ tr.detail td { background: #fbfbfc; }
 .detailgrid table { border-collapse: collapse; width: 100%; }
 .detailgrid td { border: none; border-bottom: 1px dotted var(--line); padding: 0.2rem 0; font-size: 0.85rem; }
 .detailgrid td:last-child { text-align: right; }
+.detailgrid .wide { grid-column: 1 / -1; }
+.detailgrid table.frail td { padding: 0.3rem 0.6rem 0.3rem 0; vertical-align: top; }
+.detailgrid table.frail td.num { text-align: right; white-space: nowrap; }
 .legend { font-size: 0.85rem; color: var(--muted); max-width: 60rem; }
 @media (max-width: 640px) {
   html { font-size: 16px; }
