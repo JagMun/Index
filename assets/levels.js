@@ -7,7 +7,8 @@
   var sortKey = null, sortDir = null;
   var el = function (id) { return document.getElementById(id); };
   var q = el("q"), icbSel = el("icb"), rows = el("rows"), count = el("count"), more = el("more");
-  var FILTERS = [["bpf", "bp"], ["dmf", "hba1c"], ["ctf", "cont"], ["cff", "conf"]].map(function (f) { return { node: el(f[0]), p: f[1] }; });
+  var FILTERS = [["bpf", "bp_category"], ["dmf", "hba1c_category"], ["ctf", "cont_category"], ["cff", "conf_category"], ["dmd", "hba1c_direction"]]
+    .map(function (f) { return { node: el(f[0]), key: f[1] }; }).filter(function (f) { return f.node; });
   var UNIT = IS_PCN ? "neighbourhoods" : "ICBs";
 
   var MEASURES = {
@@ -90,11 +91,24 @@
       '<br><span class="sub">of ' + n + " measured</span>";
   }
   function summaryCell(r) { return chips(v(r, "measures_above"), v(r, "measures_below"), v(r, "measures_with_result")); }
+  // Direction of travel (change against expected, 2023-24 to 2025-26): neighbourhoods only, and only where the data file carries it.
+  function direction(r, p) { return col[p + "_direction"] == null ? null : v(r, p + "_direction"); }
+  function dirClass(d) { return d === "Rising" ? "above" : d === "Slipping" ? "below" : "close"; }
   function measureCell(r, p) {
     var gap = v(r, p + "_gap_points"), cat = v(r, p + "_category");
     if (gap == null) return '<span class="chip ' + chipClass(cat) + '">' + esc(cat || "Not available") + "</span>";
+    var d = direction(r, p);
     return '<span class="num">' + signed(gap) + '</span> <span class="sub num">(' + signed(v(r, p + "_gap_low")) + " to " + signed(v(r, p + "_gap_high")) +
-      ')</span><br><span class="chip ' + chipClass(cat) + '">' + esc(cat) + "</span>";
+      ')</span><br><span class="chip ' + chipClass(cat) + '">' + esc(cat) + "</span>" +
+      (d === "Rising" || d === "Slipping" || d === "Steady" ? '<br><span class="sub">Direction:</span> <span class="chip ' + dirClass(d) + '">' + d + "</span>" : "");
+  }
+  function directionRows(r, p) {
+    var d = direction(r, p);
+    if (!d || d === "Not available" || d.indexOf("Uncertain") === 0) return "";
+    if (d === "Not comparable") return "<tr><td>Direction, 2023-24 to 2025-26</td><td class='num'>Not comparable (its practices changed)</td></tr>";
+    return "<tr><td>Against expected in 2023-24, then 2025-26</td><td class='num'>" + signed(v(r, p + "_start_gap_points")) + ", then " + signed(v(r, p + "_end_gap_points")) + "</td></tr>" +
+      "<tr><td>Change beyond what its starting point predicts (95% range)</td><td class='num'>" + signed(v(r, p + "_change_points")) + " (" + signed(v(r, p + "_change_low")) + " to " + signed(v(r, p + "_change_high")) + ")</td></tr>" +
+      "<tr><td>Direction</td><td class='num'>" + esc(d) + "</td></tr>";
   }
   function measureTable(r, p) {
     var m = MEASURES[p], actual = v(r, m.pct);
@@ -106,6 +120,7 @@
       "<tr><td>Difference (95% range)</td><td class='num'>" + signed(v(r, p + "_gap_points")) + " (" + signed(v(r, p + "_gap_low")) + " to " + signed(v(r, p + "_gap_high")) + ")</td></tr>" +
       "<tr><td>Years above expected</td><td class='num'>" + (ya == null ? "" : ya + " of 3") + "</td></tr>" +
       "<tr><td>Result</td><td class='num'>" + esc(v(r, p + "_category")) + "</td></tr>" +
+      directionRows(r, p) +
       "</table>";
   }
   function contextTable(r) {
@@ -145,7 +160,7 @@
     if (icb && v(r, "icb") !== icb) return false;
     for (var i = 0; i < FILTERS.length; i++) {
       var f = FILTERS[i];
-      if (f.node.value && v(r, f.p + "_category") !== f.node.value) return false;
+      if (f.node.value && v(r, f.key) !== f.node.value) return false;
     }
     if (!terms) return true;
     var hay = (v(r, "name") + " " + v(r, "code") + " " + v(r, "icb")).toLowerCase();
