@@ -7,7 +7,7 @@
   var sortKey = null, sortDir = null;
   var el = function (id) { return document.getElementById(id); };
   var q = el("q"), icbSel = el("icb"), rows = el("rows"), count = el("count"), more = el("more");
-  var FILTERS = [["bpf", "bp_category"], ["dmf", "hba1c_category"], ["ctf", "cont_category"], ["cff", "conf_category"], ["dmd", "hba1c_direction"]]
+  var FILTERS = [["bpf", "bp_category"], ["dmf", "hba1c_category"], ["ctf", "cont_category"], ["cff", "conf_category"], ["dmd", "hba1c_direction"], ["bpd", "bp_direction"]]
     .map(function (f) { return { node: el(f[0]), key: f[1] }; }).filter(function (f) { return f.node; });
   var UNIT = IS_PCN ? "neighbourhoods" : "ICBs";
 
@@ -100,7 +100,7 @@
     var d = direction(r, p);
     return '<span class="num">' + signed(gap) + '</span> <span class="sub num">(' + signed(v(r, p + "_gap_low")) + " to " + signed(v(r, p + "_gap_high")) +
       ')</span><br><span class="chip ' + chipClass(cat) + '">' + esc(cat) + "</span>" +
-      (d === "Rising" || d === "Slipping" || d === "No clear change" ? '<br><span class="sub">Direction:</span> <span class="chip ' + dirClass(d) + '">' + d + "</span>" : "");
+      (d === "Rising" || d === "Slipping" || d === "No clear change" ? '<br><span class="sub">' + (p === "bp" ? "Direction (provisional):" : "Direction:") + '</span> <span class="chip ' + dirClass(d) + '">' + d + "</span>" : "");
   }
   function directionRows(r, p) {
     var d = direction(r, p);
@@ -108,7 +108,7 @@
     if (d === "Not comparable") return "<tr><td>Direction, 2023-24 to 2025-26</td><td class='num'>Not comparable (its practices changed)</td></tr>";
     return "<tr><td>Against expected in 2023-24, then 2025-26</td><td class='num'>" + signed(v(r, p + "_start_gap_points")) + ", then " + signed(v(r, p + "_end_gap_points")) + "</td></tr>" +
       "<tr><td>Change beyond what its starting point predicts (95% range)</td><td class='num'>" + signed(v(r, p + "_change_points")) + " (" + signed(v(r, p + "_change_low")) + " to " + signed(v(r, p + "_change_high")) + ")</td></tr>" +
-      "<tr><td>Direction</td><td class='num'>" + esc(d) + "</td></tr>";
+      "<tr><td>" + (p === "bp" ? "Direction (provisional; clearest moves only)" : "Direction") + "</td><td class='num'>" + esc(d) + "</td></tr>";
   }
   function measureTable(r, p) {
     var m = MEASURES[p], actual = v(r, m.pct);

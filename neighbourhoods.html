@@ -23,7 +23,7 @@
 </header>
 <main>
   <h1>Neighbourhood results</h1>
-  <p class="lede prose">The same four measures for each neighbourhood, using primary care networks (PCNs) as neighbourhoods. Each neighbourhood is scored from its practices, each counting in proportion to its patients, then applying the same rules as for practices. Five frailty measures are shown beside them but not counted in the summary. Diabetes control also shows a direction: whether the neighbourhood moved more or less than its starting point would predict between 2023-24 and 2025-26. Select a neighbourhood for its full figures and how each of its practices did.</p>
+  <p class="lede prose">The same four measures for each neighbourhood, using primary care networks (PCNs) as neighbourhoods. Each neighbourhood is scored from its practices, each counting in proportion to its patients, then applying the same rules as for practices. Five frailty measures are shown beside them but not counted in the summary. Diabetes control and blood pressure control also show a direction: whether the neighbourhood moved more or less than its starting point would predict between 2023-24 and 2025-26. The blood pressure direction is provisional and shows only the clearest moves. Select a neighbourhood for its full figures and how each of its practices did.</p>
   <div class="notice">There is no national list of neighbourhoods yet. ICBs are agreeing neighbourhood footprints locally, typically around 50,000 people, the scale of a PCN, so PCNs (April 2026) are the nearest national stand-in. A neighbourhood's result is an average: it can hide large differences between its practices.</div>
 
   <h2>Where the differences sit</h2>
@@ -54,6 +54,14 @@
         <option>Close to expected</option>
         <option>Below expected</option>
         <option>Uncertain (laboratory issue)</option>
+      </select>
+    </label>
+    <label>Blood pressure control: direction
+      <select id="bpd">
+        <option value="">Any</option>
+        <option>Rising</option>
+        <option>No clear change</option>
+        <option>Slipping</option>
       </select>
     </label>
     <label>Diabetes control: direction
@@ -104,7 +112,7 @@
   </div>
   <button class="more" id="more" hidden>Show more neighbourhoods</button>
 
-  <p class="legend">Neighbourhoods are listed by integrated care board and name. Neighbourhoods with the same counts are not ranked against each other. Practices that are not in any PCN are counted in their ICB's results but not here. Select a column heading to sort by it, again to reverse the order, and a third time to go back. "Above" and "below expected" compare a neighbourhood with other neighbourhoods, using the real spread between neighbourhoods on each measure, so the bar is lower than for single practices. Confidence still rarely differs clearly at this level. Diabetes control uses only practices without the laboratory issue; it is marked uncertain where affected practices hold more than half the neighbourhood's diabetes patients. Figures in brackets are 95% ranges. Direction is shown for diabetes control only, the one measure where change at neighbourhood level has passed the checks so far; it is not counted in the summary, and a neighbourhood that rose during these three years will also tend to stand higher over them. See the <a href="method.html#direction">method</a>. Download all results as a <a href="data/pcns.csv">spreadsheet file (CSV)</a>.</p>
+  <p class="legend">Neighbourhoods are listed by integrated care board and name. Neighbourhoods with the same counts are not ranked against each other. Practices that are not in any PCN are counted in their ICB's results but not here. Select a column heading to sort by it, again to reverse the order, and a third time to go back. "Above" and "below expected" compare a neighbourhood with other neighbourhoods, using the real spread between neighbourhoods on each measure, so the bar is lower than for single practices. Confidence still rarely differs clearly at this level. Diabetes control uses only practices without the laboratory issue; it is marked uncertain where affected practices hold more than half the neighbourhood's diabetes patients. Figures in brackets are 95% ranges. Direction is shown for diabetes control and, provisionally, for blood pressure control; it is not counted in the summary, and a neighbourhood that rose during these three years will also tend to stand higher over them. See the <a href="method.html#direction">method</a>. Download all results as a <a href="data/pcns.csv">spreadsheet file (CSV)</a>.</p>
 </main>
 <footer>
   <div class="inner">
