@@ -100,7 +100,7 @@
     var d = direction(r, p);
     return '<span class="num">' + signed(gap) + '</span> <span class="sub num">(' + signed(v(r, p + "_gap_low")) + " to " + signed(v(r, p + "_gap_high")) +
       ')</span><br><span class="chip ' + chipClass(cat) + '">' + esc(cat) + "</span>" +
-      (d === "Rising" || d === "Slipping" || d === "Steady" ? '<br><span class="sub">Direction:</span> <span class="chip ' + dirClass(d) + '">' + d + "</span>" : "");
+      (d === "Rising" || d === "Slipping" || d === "No clear change" ? '<br><span class="sub">Direction:</span> <span class="chip ' + dirClass(d) + '">' + d + "</span>" : "");
   }
   function directionRows(r, p) {
     var d = direction(r, p);
