@@ -94,12 +94,16 @@
   // Direction of travel (change against expected, 2023-24 to 2025-26): neighbourhoods only, and only where the data file carries it.
   function direction(r, p) { return col[p + "_direction"] == null ? null : v(r, p + "_direction"); }
   function dirClass(d) { return d === "Rising" ? "above" : d === "Slipping" ? "below" : "close"; }
+  function actualLine(r, p) {   // recorded and expected beside the gap
+    var a = v(r, MEASURES[p].pct), e = v(r, p + "_expected_pct");
+    return a == null || e == null ? "" : '<br><span class="sub num">' + pct(a) + " against " + pct(e) + " expected</span>";
+  }
   function measureCell(r, p) {
     var gap = v(r, p + "_gap_points"), cat = v(r, p + "_category");
     if (gap == null) return '<span class="chip ' + chipClass(cat) + '">' + esc(cat || "Not available") + "</span>";
     var d = direction(r, p);
     return '<span class="num">' + signed(gap) + '</span> <span class="sub num">(' + signed(v(r, p + "_gap_low")) + " to " + signed(v(r, p + "_gap_high")) +
-      ')</span><br><span class="chip ' + chipClass(cat) + '">' + esc(cat) + "</span>" +
+      ')</span>' + actualLine(r, p) + '<br><span class="chip ' + chipClass(cat) + '">' + esc(cat) + "</span>" +
       (d === "Rising" || d === "Slipping" || d === "No clear change" ? '<br><span class="sub">' + (p === "bp" ? "Direction (provisional):" : "Direction:") + '</span> <span class="chip ' + dirClass(d) + '">' + d + "</span>" : "");
   }
   function directionRows(r, p) {

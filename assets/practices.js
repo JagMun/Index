@@ -107,11 +107,15 @@
     return '<span class="chip ' + (a ? "above" : "close") + '">' + a + ' above</span> <span class="chip ' + (b ? "below" : "close") + '">' + b + " below</span>" +
       '<br><span class="sub">of ' + n + " measured</span>";
   }
+  function actualLine(r, p) {   // recorded and expected beside the gap
+    var a = v(r, MEASURES[p].pct), e = v(r, p + "_expected_pct");
+    return a == null || e == null ? "" : '<br><span class="sub num">' + pct(a) + " against " + pct(e) + " expected</span>";
+  }
   function measureCell(r, p) {
     var gap = v(r, p + "_gap_points"), cat = v(r, p + "_category");
     if (gap == null) return '<span class="chip close">' + esc(cat || "Not available") + "</span>";
     return '<span class="num">' + signed(gap) + '</span> <span class="sub num">(' + signed(v(r, p + "_gap_low")) + " to " + signed(v(r, p + "_gap_high")) +
-      ')</span><br><span class="chip ' + chipClass(cat) + '">' + esc(cat) + "</span>";
+      ')</span>' + actualLine(r, p) + '<br><span class="chip ' + chipClass(cat) + '">' + esc(cat) + "</span>";
   }
   function measureTable(r, p) {
     var m = MEASURES[p], actual = v(r, m.pct);
