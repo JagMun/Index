@@ -2,7 +2,7 @@
   "use strict";
   var LEVEL = document.body.getAttribute("data-level");   // "pcn" or "icb"
   var IS_PCN = LEVEL === "pcn";
-  var PAGE = 50, NCOL = IS_PCN ? 10 : 9;
+  var PAGE = 50, NCOL = IS_PCN ? 11 : 9;
   var all = [], members = {}, shown = PAGE, col = {};
   var sortKey = null, sortDir = null;
   var el = function (id) { return document.getElementById(id); };
@@ -54,6 +54,21 @@
   ];
   var frail = {}, fcol = {};
   function fv(r, name) { var x = frail[KEY(r)]; return x ? x[fcol[name]] : null; }
+  var cvd = {}, ccol = {}, CVDM = [];
+  function cv(r, name) { var x = cvd[KEY(r)]; return x ? x[ccol[name]] : null; }
+  function cvdCell(r) {   // draft: statins and anticoagulation, six measures shown as one family, not counted
+    var n = cv(r, "cvd_measured"), a = cv(r, "cvd_above"), b = cv(r, "cvd_below");
+    if (!n) return '<span class="sub">No results</span>';
+    return '<span class="chip ' + (a ? "above" : "close") + '">' + a + ' above</span> <span class="chip ' + (b ? "below" : "close") + '">' + b + " below</span>" +
+      '<br><span class="sub">of ' + n + " measured</span>";
+  }
+  function cvdHtml(r) {
+    if (!cvd[KEY(r)]) return "";
+    var rows = CVDM.map(function (m) { var g = cv(r, m[0] + "_gap"), c = cv(r, m[0] + "_result");
+      return "<tr><td>" + esc(m[1]) + "</td><td class='num'>" + (g == null ? "" : signed(g)) + "</td><td>" + (c ? '<span class="chip ' + chipClass(c) + '">' + esc(c) + "</span>" : "Not available") + "</td></tr>"; }).join("");
+    return "<h4>Statins and anticoagulation (shown, not counted)</h4><p class='sub'>CVDPREVENT audit, 2023-24 to 2025-26, points against what similar neighbourhoods record. These six passed both stages: they are steady enough to show where a place stands, and real change shows up in them.</p>" +
+      "<table class='simple'><thead><tr><th>Measure</th><th class='num'>Points against expected</th><th>Result</th></tr></thead><tbody>" + rows + "</tbody></table>";
+  }
   function frailCell(r) {
     var n = fv(r, "frailty_measured"), a = fv(r, "frailty_above"), b = fv(r, "frailty_below");
     if (!n) return '<span class="sub">No results</span>';
@@ -158,7 +173,8 @@
       "<div>" + measureTable(r, "conf") + "</div>" +
       "<div>" + measureTable(r, "supp") + "</div>" +
       "<div>" + contextTable(r) + "</div>" +
-      "<div class='wide'>" + frailHtml(r) + "</div></div>";
+      "<div class='wide'>" + frailHtml(r) + "</div>" +
+      (IS_PCN && cvd[KEY(r)] ? "<div class='wide'>" + cvdHtml(r) + "</div>" : "") + "</div>";
   }
   function matches(r, terms, icb) {
     if (icb && v(r, "icb") !== icb) return false;
@@ -218,6 +234,7 @@
         "<td>" + measureCell(r, "cont") + "</td>" +
         "<td>" + measureCell(r, "conf") + "</td>" +
         "<td>" + frailCell(r) + "</td>" +
+        (IS_PCN ? "<td>" + cvdCell(r) + "</td>" : "") +
         '<td><button class="details" aria-expanded="false" aria-controls="' + id + '">Show</button></td>' +
         "</tr>" +
         '<tr class="detail" id="' + id + '" hidden><td colspan="' + NCOL + '">' + detailHtml(r) + "</td></tr>";
@@ -276,8 +293,10 @@
     F[part].rows.forEach(function (x) { frail[x[fcol.code]] = x; });
   }
   Promise.all([fetch(IS_PCN ? "data/pcns.json" : "data/icbs.json").then(function (r) { return r.json(); }),
-    fetch("data/frailty.json").then(function (r) { return r.json(); }).catch(function () { return null; })]).then(function (res) {
+    fetch("data/frailty.json").then(function (r) { return r.json(); }).catch(function () { return null; }),
+    fetch("data/cvd.json").then(function (r) { return r.json(); }).catch(function () { return null; })]).then(function (res) {
     var data = res[0]; loadFrailty(res[1], IS_PCN ? "pcns" : "icbs");
+    if (res[2] && IS_PCN) { CVDM = res[2].measures; res[2].pcns.columns.forEach(function (c, i) { ccol[c] = i; }); res[2].pcns.rows.forEach(function (x) { cvd[x[0]] = x; }); }
     data.columns.forEach(function (c, i) { col[c] = i; });
     all = data.rows; members = data.members || {};
     if (icbSel) {
