@@ -20,15 +20,13 @@
     D.measures.forEach(function (m) {
       if (m.polarity === 0) return;
       var r = p.r[m.id]; if (!r) return;
-      if (!fam[m.family]) { fam[m.family] = {steps: {}, b: 0, w: 0, n: 0}; order.push(m.family); }
-      var f = fam[m.family]; f.n++; f.steps[m.step] = (f.steps[m.step] || 0) + 1;
+      if (!fam[m.family]) { fam[m.family] = {step: m.step, b: 0, w: 0, n: 0}; order.push(m.family); }
+      var f = fam[m.family]; f.n++;
       if (r[1] !== "Close") { if ((r[1] === "Higher") === (m.polarity === 1)) f.b++; else f.w++; }
     });
     var res = {better: 0, worse: 0, close: 0, total: 0, steps: {}};
     order.forEach(function (k) {
       var f = fam[k], v = f.b > f.w ? "better" : f.w > f.b ? "worse" : "close";
-      // a family counts under the step most of its measures sit in (blood pressure monitoring sits with blood pressure control)
-      f.step = Object.keys(f.steps).sort(function (a, b) { return f.steps[b] - f.steps[a]; })[0];
       res[v]++; res.total++;
       var s = res.steps[f.step] || (res.steps[f.step] = {better: 0, worse: 0, close: 0});
       s[v]++;
