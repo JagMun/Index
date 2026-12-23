@@ -85,12 +85,12 @@
           <th scope="col"><button class="sort" data-sort="cont">Continuity<br><span class="sub">points against expected</span></button></th>
           <th scope="col"><button class="sort" data-sort="conf">Confidence<br><span class="sub">points against expected</span></button></th>
           <th scope="col"><button class="sort" data-sort="frailty">Frailty<br><span class="sub">count of four, not counted in the summary</span></button></th>
-          <th scope="col"><button class="sort" data-sort="frail_bp80">Blood pressure at 80 and over<br><span class="sub">frailty, points against expected; repeats blood pressure control, so not in the count</span></button></th>
-          <th scope="col"><button class="sort" data-sort="frail_dmf">Diabetes control with frailty<br><span class="sub">frailty, points against expected</span></button></th>
-          <th scope="col"><button class="sort" data-sort="frail_dem">Dementia care plan reviewed<br><span class="sub">frailty, points against expected; the same reviews as the dementia care plan on the Pathway, reported in two publications, so not in the count</span></button></th>
-          <th scope="col"><button class="sort" data-sort="frail_shing">Shingles vaccine by 80<br><span class="sub">frailty, points against expected</span></button></th>
-          <th scope="col"><button class="sort" data-sort="frail_cplan">Agreed a care plan<br><span class="sub">frailty, points against expected</span></button></th>
-          <th scope="col"><button class="sort" data-sort="frail_fasm">Frailty identified and recorded, 65 and over<br><span class="sub">frailty, points against expected; partly how much frailty is coded</span></button></th>
+          <th scope="col"><button class="sort" data-sort="frail_bp80">Blood pressure at 80 and over<br><span class="sub">repeat, not in the count</span></button></th>
+          <th scope="col"><button class="sort" data-sort="frail_dmf">Diabetes control with frailty<br><span class="sub">points against expected</span></button></th>
+          <th scope="col"><button class="sort" data-sort="frail_dem">Dementia reviews<br><span class="sub">repeat, not in the count</span></button></th>
+          <th scope="col"><button class="sort" data-sort="frail_shing">Shingles vaccine by 80<br><span class="sub">points against expected</span></button></th>
+          <th scope="col"><button class="sort" data-sort="frail_cplan">Agreed a care plan<br><span class="sub">points against expected</span></button></th>
+          <th scope="col"><button class="sort" data-sort="frail_fasm">Frailty identified, 65 and over<br><span class="sub">partly coding; points against expected</span></button></th>
           <th scope="col"><span class="sub">Details</span></th>
         </tr>
       </thead>
@@ -99,7 +99,7 @@
   </div>
   <button class="more" id="more" hidden>Show more ICBs</button>
 
-  <p class="legend">Select a column heading to sort by it, again to reverse the order, and a third time to go back. "Above" and "below expected" compare an ICB with other ICBs, using the real spread between ICBs on each measure. Diabetes control uses only practices without the laboratory issue; it is marked uncertain where affected practices hold more than half the ICB's diabetes patients. Figures in brackets are 95% ranges. Download all results as a <a href="data/icbs.csv">spreadsheet file (CSV)</a>.</p>
+  <p class="legend">Select a column heading to sort by it, again to reverse the order, and a third time to go back. "Above" and "below expected" compare an ICB with other ICBs, using the real spread between ICBs on each measure. Diabetes control uses only practices without the laboratory issue; it is marked uncertain where affected practices hold more than half the ICB's diabetes patients. Figures in brackets are 95% ranges. Download all results as a <a href="data/icbs.csv">spreadsheet file (CSV)</a>. The six frailty columns are for older people and people living with frailty. Two are repeats and stay out of the frailty count: blood pressure at 80 and over largely repeats blood pressure control, and the dementia reviews are the same activity as the dementia care plan on the Pathway page. Frailty identified partly reflects how much frailty a practice records; see the <a href="method.html#frailty">method</a>.</p>
 </main>
 <footer>
   <div class="inner">

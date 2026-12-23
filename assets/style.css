@@ -104,7 +104,7 @@ button.more, button.details {
 }
 button.more { margin: 1rem 0; padding: 0.5rem 1rem; }
 tr.detail td { background: #fbfbfc; }
-.detailgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem 2rem; padding: 0.3rem 0 0.6rem; }
+.detailgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem 2rem; padding: 0.3rem 0 0.6rem; position: sticky; left: 0.75rem; width: min(1100px, calc(100vw - 3rem)); box-sizing: border-box; }
 .detailgrid h4 { margin: 0.2rem 0 0.4rem; font-size: 0.88rem; }
 .detailgrid table { border-collapse: collapse; width: 100%; }
 .detailgrid td { border: none; border-bottom: 1px dotted var(--line); padding: 0.2rem 0; font-size: 0.85rem; }
