@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  var PAGE = 50, NCOL = 9;
+  var PAGE = 50, NCOL = 14;
   var all = [], shown = PAGE, col = {};
   var sortKey = null, sortDir = null;
   var el = function (id) { return document.getElementById(id); };
@@ -36,7 +36,12 @@
     hba1c: { col: "hba1c_gap_points", cat: "hba1c_category", first: "desc", label: "diabetes control", asc: "lowest first", desc: "highest first" },
     cont: { col: "cont_gap_points", cat: "cont_category", first: "desc", label: "continuity", asc: "lowest first", desc: "highest first" },
     conf: { col: "conf_gap_points", cat: "conf_category", first: "desc", label: "confidence", asc: "lowest first", desc: "highest first" },
-    frailty: { frailty: true, first: "desc", label: "frailty measures", desc: "most above expected first", asc: "most below expected first" }
+    frailty: { frailty: true, first: "desc", label: "frailty measures", desc: "most above expected first", asc: "most below expected first" },
+    frail_bp80: { fcol: "bp80", first: "desc", label: "blood pressure at 80 and over (frailty)", asc: "lowest first", desc: "highest first" },
+    frail_dmf: { fcol: "dmf", first: "desc", label: "diabetes control with frailty (frailty)", asc: "lowest first", desc: "highest first" },
+    frail_dem: { fcol: "dem", first: "desc", label: "dementia care plan reviewed (frailty)", asc: "lowest first", desc: "highest first" },
+    frail_shing: { fcol: "shing", first: "desc", label: "shingles vaccine by 80 (frailty)", asc: "lowest first", desc: "highest first" },
+    frail_cplan: { fcol: "cplan", first: "desc", label: "agreed a care plan (frailty)", asc: "lowest first", desc: "highest first" }
   };
 
   function esc(s) {
@@ -62,6 +67,11 @@
   ];
   var frail = {}, fcol = {};
   function fv(r, name) { var x = frail[KEY(r)]; return x ? x[fcol[name]] : null; }
+  function frailMeasureCell(r, p) {
+    var g = fv(r, p + "_gap_points"), cat = fv(r, p + "_category");
+    if (g == null) return '<span class="sub">' + esc(cat || "No result") + '</span>';
+    return '<span class="num">' + signed(g) + '</span><br><span class="chip ' + chipClass(cat) + '">' + esc(cat) + '</span>';
+  }
   function frailCell(r) {
     var n = fv(r, "frailty_measured"), a = fv(r, "frailty_above"), b = fv(r, "frailty_below");
     if (!n) return '<span class="sub">No results</span>';
@@ -176,6 +186,10 @@
     return v(r, s.col);
   }
   function compare(s, dir) {
+    if (s.fcol) {
+      var sg = dir === "asc" ? 1 : -1, k = s.fcol + "_gap_points";
+      return function (a, b) { var x = fv(a, k), y = fv(b, k); if (x == null || y == null) return (x == null) - (y == null); return sg * (x - y); };
+    }
     if (s.frailty) {
       var f1 = dir === "desc" ? "frailty_above" : "frailty_below", f2 = dir === "desc" ? "frailty_below" : "frailty_above";
       return function (a, b) {
@@ -204,7 +218,7 @@
     var html = list.slice(0, shown).map(function (r, i) {
       var id = "d" + i;
       return "<tr>" +
-        '<td><div class="pname">' + esc(v(r, "practice_name")) + '</div><div class="sub">' + esc(v(r, "practice_code")) + " &middot; " + (String(v(r, "pcn")).toLowerCase() === "unallocated" ? "Not in a PCN" : "<a href='neighbourhoods.html?q=" + encodeURIComponent(v(r, "pcn")) + "'>" + esc(v(r, "pcn")) + "</a>") + "<br>" + esc(v(r, "icb")) + "</div></td>" +
+        '<td><div class="pname">' + esc(v(r, "practice_name")) + ' <a class="sub" href="pathway.html?level=practice#' + esc(v(r, "practice_code")) + '">pathway</a></div><div class="sub">' + esc(v(r, "practice_code")) + " &middot; " + (String(v(r, "pcn")).toLowerCase() === "unallocated" ? "Not in a PCN" : "<a href='neighbourhoods.html?q=" + encodeURIComponent(v(r, "pcn")) + "'>" + esc(v(r, "pcn")) + "</a>") + "<br>" + esc(v(r, "icb")) + "</div></td>" +
         '<td class="num">' + (v(r, "registered_patients") || 0).toLocaleString("en-GB") + '<div class="sub">' + SIZE_LABEL[sizeBand(r)] + "</div></td>" +
         "<td>" + summaryCell(r) + "</td>" +
         "<td>" + measureCell(r, "bp") + "</td>" +
@@ -212,6 +226,11 @@
         "<td>" + measureCell(r, "cont") + "</td>" +
         "<td>" + measureCell(r, "conf") + "</td>" +
         "<td>" + frailCell(r) + "</td>" +
+        "<td>" + frailMeasureCell(r, "bp80") + "</td>" +
+        "<td>" + frailMeasureCell(r, "dmf") + "</td>" +
+        "<td>" + frailMeasureCell(r, "dem") + "</td>" +
+        "<td>" + frailMeasureCell(r, "shing") + "</td>" +
+        "<td>" + frailMeasureCell(r, "cplan") + "</td>" +
         '<td><button class="details" aria-expanded="false" aria-controls="' + id + '">Show</button></td>' +
         "</tr>" +
         '<tr class="detail" id="' + id + '" hidden><td colspan="' + NCOL + '">' + detailHtml(r) + "</td></tr>";

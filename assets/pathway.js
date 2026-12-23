@@ -47,14 +47,28 @@
         n++; if (r[1] !== "Close" && m.polarity !== 0) { if ((r[1] === "Higher") === (m.polarity === 1)) b++; else w++; }
         return "<li title='" + esc(m.years) + "'><span>" + esc(m.name) + "</span>" + chip(m, r) + "</li>";
       }).join("");
-      var tally = s[0] === "staff" ? "" : "<div class='tally'>" + b + " better, " + w + " worse, of " + n + " measured</div>";
+      var tally = s[0] === "staff" ? (PRACTICE ? "<div class='tally sub'>The practice's PCN figure.</div>" : "") : "<div class='tally'>" + b + " better, " + w + " worse, of " + n + " measured</div>";
       return "<section class='step'><h3>" + s[1] + "</h3><p class='why'>" + s[2] + "</p>" + tally + "<ul>" + items + "</ul></section>";
     }).join("");
     document.getElementById("path").innerHTML = html;
     try { history.replaceState(null, "", "#" + code); } catch (e) {}
   }
-  fetch("data/pathway.json").then(function (r) { return r.json(); }).then(function (d) {
-    D = d;
+  var PRACTICE = new URLSearchParams(location.search).get("level") === "practice";
+  var LET = {H: "Higher", L: "Lower", C: "Close"};
+  function decode(d) {
+    var ids = d.measures.map(function (m) { return m.id; }), out = {};
+    d.rows.forEach(function (row) {
+      var r = {};
+      for (var i = 0; i < ids.length; i++) { var x = row[4 + i]; if (x) r[ids[i]] = [x.length > 1 ? parseFloat(x.slice(1)) : null, LET[x[0]]]; }
+      out[row[0]] = {name: row[1], icb: row[2] + ", " + row[3], r: r};
+    });
+    return {measures: d.measures, pcns: out};
+  }
+  document.querySelectorAll("[data-level]").forEach(function (a) { if ((a.getAttribute("data-level") === "practice") === PRACTICE) a.setAttribute("aria-current", "true"); });
+  if (PRACTICE) { var lab = document.querySelector("label[for-pick], .controls label"); if (lab) lab.firstChild.textContent = "Practice"; pick.placeholder = "Type a practice, PCN or ICB name"; }
+  fetch(PRACTICE ? "data/pathway_practices.json" : "data/pathway.json").then(function (r) { return r.json(); }).then(function (d) {
+    D = PRACTICE ? decode(d) : d;
+    d = D;
     var codes = Object.keys(d.pcns).sort(function (a, b) { return (d.pcns[a].icb + d.pcns[a].name).localeCompare(d.pcns[b].icb + d.pcns[b].name); });
     list.innerHTML = codes.map(function (c) { var label = d.pcns[c].name + " (" + d.pcns[c].icb + ")"; byName[label] = c; return "<option value='" + esc(label) + "'>"; }).join("");
     pick.addEventListener("change", function () { if (byName[pick.value]) show(byName[pick.value]); });
