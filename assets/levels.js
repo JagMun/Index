@@ -102,7 +102,7 @@
     }).join("");
     return "<h4>Frailty measures (shown, not counted in the summary)</h4><table class='frail'>" +
       "<tr><td></td><td class='num sub'>Actual</td><td class='num sub'>Expected</td><td class='num sub'>Difference (95% range)</td><td class='num sub'>Result</td></tr>" +
-      rows + ctx + "</table><p class='sub'>Same rules as the main measures. Frailty recorded and the palliative care register are recording measures, so higher is not simply better: coding frailty also allows the easier HbA1c target. See the <a href='method.html#frailty'>method</a>.</p>";
+      rows + ctx + "</table><p class='sub'>Same rules as the main measures. The frailty count covers three of the five: blood pressure at 80 and over repeats blood pressure control, and the dementia review is the same activity as the dementia care plan on the Pathway page, reported in two publications (QOF DEM004 and the dementia publication), so neither is counted. Frailty recorded and the palliative care register are recording measures, so higher is not simply better: coding frailty also allows the easier HbA1c target. See the <a href='method.html#frailty'>method</a>.</p>";
   }
   function chipClass(cat) {
     if (cat === "Above expected") return "above";
