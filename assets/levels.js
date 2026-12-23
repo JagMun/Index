@@ -2,7 +2,7 @@
   "use strict";
   var LEVEL = document.body.getAttribute("data-level");   // "pcn" or "icb"
   var IS_PCN = LEVEL === "pcn";
-  var PAGE = 50, NCOL = IS_PCN ? 16 : 14;
+  var PAGE = 50, NCOL = IS_PCN ? 17 : 15;
   var all = [], members = {}, shown = PAGE, col = {};
   var sortKey = null, sortDir = null;
   var el = function (id) { return document.getElementById(id); };
@@ -33,7 +33,8 @@
     frail_dmf: { fcol: "dmf", first: "desc", label: "diabetes control with frailty (frailty)", asc: "lowest first", desc: "highest first" },
     frail_dem: { fcol: "dem", first: "desc", label: "dementia care plan reviewed (frailty)", asc: "lowest first", desc: "highest first" },
     frail_shing: { fcol: "shing", first: "desc", label: "shingles vaccine by 80 (frailty)", asc: "lowest first", desc: "highest first" },
-    frail_cplan: { fcol: "cplan", first: "desc", label: "agreed a care plan (frailty)", asc: "lowest first", desc: "highest first" }
+    frail_cplan: { fcol: "cplan", first: "desc", label: "agreed a care plan (frailty)", asc: "lowest first", desc: "highest first" },
+    frail_fasm: { fcol: "fasm", first: "desc", label: "frailty identified and recorded (frailty)", asc: "lowest first", desc: "highest first" }
   };
 
   function esc(s) {
@@ -51,7 +52,13 @@
     ["dmf", "Diabetes control with moderate or severe frailty", "HbA1c 75 or less, 2023-24 to 2025-26"],
     ["dem", "Dementia care plan reviewed", "In the past year, 2023-24 to 2025-26"],
     ["shing", "Shingles vaccine by 80", "Turned 80 in the year, vaccinated at 70 to 79"],
-    ["cplan", "Agreed a care plan", "Patients with conditions saying yes, 2024 to 2026"]
+    ["cplan", "Agreed a care plan", "Patients with conditions saying yes, 2024 to 2026"],
+    ["fasm", "Frailty identified and recorded, 65 and over", "Frailty assessment done, 2023-24 to 2025-26"]
+  ];
+  // Care home residents: shown separately, not counted (network contract, average of 2022-23 to 2024-25; the series ended in March 2025).
+  var FCARE = [
+    ["chpd", "Preferred place of death recorded", "Care home residents, 2022-23 to 2024-25", true],
+    ["chdr", "On the dementia register", "Care home residents, 2022-23 to 2024-25", false]
   ];
   var FCONTEXT = [
     ["frec", "Frailty recorded among people with diabetes, 2023-24 to 2025-26"],
@@ -100,9 +107,19 @@
       var a = fv(r, m[0] + "_pct"), e = fv(r, m[0] + "_expected_pct");
       return "<tr><td>" + m[1] + "</td><td class='num'>" + (a == null ? "Not available" : pct(a)) + "</td><td class='num'>" + (e == null ? "" : pct(e)) + "</td><td class='num' colspan='2'><span class='sub'>Context, no label</span></td></tr>";
     }).join("");
+    var care = FCARE.map(function (m) {
+      var p = m[0], a = fv(r, p + "_pct"), cat = fv(r, p + "_category");
+      if (a == null) return "<tr><td>" + m[1] + "<br><span class='sub'>" + m[2] + "</span></td><td class='num' colspan='4'>" + esc(cat || "Not available") + "</td></tr>";
+      return "<tr><td>" + m[1] + "<br><span class='sub'>" + m[2] + "</span></td><td class='num'>" + pct(a) + "</td><td class='num'>" + pct(fv(r, p + "_expected_pct")) + "</td>" +
+        "<td class='num'>" + signed(fv(r, p + "_gap_points")) + " <span class='sub'>(" + signed(fv(r, p + "_gap_low")) + " to " + signed(fv(r, p + "_gap_high")) + ")</span></td>" +
+        "<td class='num'>" + (m[3] ? "<span class='chip " + chipClass(cat) + "'>" + esc(cat) + "</span>" : "<span class='sub'>Context, no label</span>") + "</td></tr>";
+    }).join("");
     return "<h4>Frailty measures (shown, not counted in the summary)</h4><table class='frail'>" +
       "<tr><td></td><td class='num sub'>Actual</td><td class='num sub'>Expected</td><td class='num sub'>Difference (95% range)</td><td class='num sub'>Result</td></tr>" +
-      rows + ctx + "</table><p class='sub'>Same rules as the main measures. The frailty count covers three of the five: blood pressure at 80 and over repeats blood pressure control, and the dementia review is the same activity as the dementia care plan on the Pathway page, reported in two publications (QOF DEM004 and the dementia publication), so neither is counted. Frailty recorded and the palliative care register are recording measures, so higher is not simply better: coding frailty also allows the easier HbA1c target. See the <a href='method.html#frailty'>method</a>.</p>";
+      rows + ctx + "</table><p class='sub'>Same rules as the main measures. The frailty count covers four of the six: blood pressure at 80 and over repeats blood pressure control, and the dementia review is the same activity as the dementia care plan on the Pathway page, reported in two publications (QOF DEM004 and the dementia publication), so neither is counted. Frailty identified and recorded is counted, but it partly reflects how much frailty a practice finds and codes, not only the care given. Frailty recorded and the palliative care register are recording measures, so higher is not simply better: coding frailty also allows the easier HbA1c target. See the <a href='method.html#frailty'>method</a>.</p>" +
+      "<h4>Care home residents (shown separately, not counted)</h4><table class='frail'>" +
+      "<tr><td></td><td class='num sub'>Actual</td><td class='num sub'>Expected</td><td class='num sub'>Difference (95% range)</td><td class='num sub'>Result</td></tr>" +
+      care + "</table><p class='sub'>An average over 2022-23 to 2024-25 from the network contract, which stopped publishing these in March 2025, so these are the last figures there will be. The share on the dementia register reflects which care homes a practice looks after, not the quality of care, so it is context with no label. Only practices with 20 or more care home residents are shown.</p>";
   }
   function chipClass(cat) {
     if (cat === "Above expected") return "above";
@@ -253,6 +270,7 @@
         "<td>" + frailMeasureCell(r, "dem") + "</td>" +
         "<td>" + frailMeasureCell(r, "shing") + "</td>" +
         "<td>" + frailMeasureCell(r, "cplan") + "</td>" +
+        "<td>" + frailMeasureCell(r, "fasm") + "</td>" +
         (IS_PCN ? "<td>" + cvdCell(r) + "</td>" : "") +
         '<td><button class="details" aria-expanded="false" aria-controls="' + id + '">Show</button></td>' +
         "</tr>" +
