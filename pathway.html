@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Pathway | Neighbourhood Health Index (beta)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .path { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.9rem; margin: 1.2rem 0 1.6rem; }
+    @media (max-width: 1000px) { .path { grid-template-columns: 1fr; } }
+    .step { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; position: relative; }
+    .step h3 { margin: 0 0 0.2rem; font-size: 1rem; }
+    .step .why { color: var(--muted); font-size: 0.82rem; margin: 0 0 0.6rem; }
+    .step .tally { font-size: 0.82rem; margin-bottom: 0.5rem; }
+    .step ul { list-style: none; padding: 0; margin: 0; }
+    .step li { font-size: 0.82rem; padding: 0.3rem 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 0.5rem; }
+    .step li { align-items: flex-start; }
+    .step li .chip { flex: none; align-self: flex-start; height: auto; line-height: 1.4; }
+    .step:not(:last-child)::after { content: "\2192"; position: absolute; right: -0.85rem; top: 1rem; color: var(--muted); font-size: 1.1rem; }
+    @media (max-width: 1000px) { .step:not(:last-child)::after { content: "\2193"; right: auto; left: 50%; top: auto; bottom: -1.2rem; } }
+    .links { font-size: 0.88rem; }
+    #pick { min-width: 22rem; }
+  </style>
+</head>
+<body>
+<header class="site">
+  <div class="inner">
+    <a class="brand" href="./">Neighbourhood Health Index <span>beta</span></a>
+    <nav>
+      <a href="./">Home</a>
+      <a href="practices.html">Practices</a>
+      <a href="neighbourhoods.html">Neighbourhoods</a>
+      <a href="pathway.html" aria-current="page">Pathway</a>
+      <a href="icbs.html">ICBs</a>
+      <a href="method.html">Method</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <h1>Pathway: from staff to hospital use</h1>
+  <p class="lede prose">Each neighbourhood along five steps: the staff it has, how able and supported its patients are to manage their health, what care gets done, the health results that follow, and the use of hospital care. Every measure is compared with what would be expected for the neighbourhood's patients, using the same rules as the rest of the site. Nothing here is added to the summary count.</p>
+  <div class="notice">The arrows are likely links, not proven ones. In our testing on 2013-14 to 2017-18 data, practices with better continuity had about 2% fewer emergency admissions, and practices with higher confidence, more trust in their GP or a higher Friends and Family score about 1% fewer, after allowing for their patients. These are associations: when a practice's score changed, its hospital use did not move with it. Neighbourhoods are today's PCNs.</div>
+
+  <div class="controls">
+    <label>Neighbourhood
+      <input type="search" id="pick" list="pcnlist" placeholder="Type a neighbourhood or ICB name">
+      <datalist id="pcnlist"></datalist>
+    </label>
+  </div>
+  <p class="count" id="which">Choose a neighbourhood to see its pathway.</p>
+  <div class="path" id="path"></div>
+
+  <h2>How to read it</h2>
+  <ul class="prose links">
+    <li><span class="chip above">Better</span> or <span class="chip below">Worse</span>: clearly better or worse than expected for the neighbourhood's patients. <span class="chip close">Close</span>: no clear difference. For staff, <em>More</em> or <em>Fewer</em>: staffing is an input, not better or worse in itself.</li>
+    <li><strong>Years differ by step.</strong> Staff, patient activation, behaviour and health use the latest three years available (2020 to 2026, by source). The Friends and Family score is from 2015-16 to 2017-18 and rests on fewer practices (about 2,550), because three months of files are missing from NHS England's site.</li>
+    <li><strong>Hospital use is older data.</strong> Emergency admissions, emergency bed days and A&amp;E attendances against expected come from NHS England's practice-level extract for 2015-16 to 2017-18, regrouped into today's neighbourhoods. Expected allows for age, sex, deprivation, ethnicity and reported health, not for the local hospital, so a hospital's own admitting habits show up here too. Neighbourhood totals only; no small counts are shown.</li>
+    <li><strong>The area figure</strong> (emergency admissions where patients live, OHID Local Health, 2016-17 to 2020-21) is compared with England, not with expected, and covers everyone living in the area, not only the practices' patients.</li>
+    <li>Measures are those that passed the site's test for showing where a place stands. More are listed on the <a href="method.html">method page</a>.</li>
+  </ul>
+</main>
+<footer>
+  <div class="inner">
+    Independent analysis by Jag Mundra. Not produced or endorsed by NHS England or any NHS body.
+    Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.
+    Spotted a problem? <a href="https://github.com/JagMun/Index/issues">Report it on GitHub</a>.
+  </div>
+</footer>
+<script src="assets/pathway.js"></script>
+</body>
+</html>
