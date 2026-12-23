@@ -15,9 +15,30 @@
     var good = (res === "Higher") === (m.polarity === 1);
     return good ? "<span class='chip above'>Better</span>" : "<span class='chip below'>Worse</span>";
   }
+  function familyVotes(p) {
+    var fam = {}, order = [];
+    D.measures.forEach(function (m) {
+      if (m.polarity === 0) return;
+      var r = p.r[m.id]; if (!r) return;
+      if (!fam[m.family]) { fam[m.family] = {step: m.step, b: 0, w: 0, n: 0}; order.push(m.family); }
+      var f = fam[m.family]; f.n++;
+      if (r[1] !== "Close") { if ((r[1] === "Higher") === (m.polarity === 1)) f.b++; else f.w++; }
+    });
+    var res = {better: 0, worse: 0, close: 0, total: 0, steps: {}};
+    order.forEach(function (k) {
+      var f = fam[k], v = f.b > f.w ? "better" : f.w > f.b ? "worse" : "close";
+      res[v]++; res.total++;
+      var s = res.steps[f.step] || (res.steps[f.step] = {better: 0, worse: 0, close: 0});
+      s[v]++;
+    });
+    return res;
+  }
   function show(code) {
     var p = D.pcns[code]; if (!p) return;
     document.getElementById("which").textContent = p.name + (p.icb ? " (" + p.icb + ")" : "");
+    var fv = familyVotes(p);
+    document.getElementById("summary").innerHTML = "<strong>" + fv.better + " of " + fv.total + " families better than expected, " + fv.worse + " worse.</strong> " +
+      "<span class='sub'>Each family of measures (for example statins, or blood pressure control) gets one vote, so a family with many measures does not swamp the rest. A family is better when more of its measures are better than worse.</span>";
     var html = STEPS.map(function (s) {
       var ms = D.measures.filter(function (m) { return m.step === s[0]; });
       var b = 0, w = 0, n = 0;
