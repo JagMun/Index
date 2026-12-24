@@ -165,6 +165,15 @@
       row("Living with frailty (two or more problems), 2026", v(r, "frailty_2026_pct"), v(r, "frailty_2026_expected_pct")) +
       "</table><p class='sub'>Shares of survey respondents. Higher than expected means patients report more ill health than similar populations do.</p>";
   }
+  var cvd = {}, ccol = {}, CVDM = [], CVDR = [];
+  function cv(r, name) { var x = cvd[KEY(r)]; return x ? x[ccol[name]] : null; }
+  function cvdHtml(r) {
+    if (!cvd[KEY(r)]) return "";
+    var rows = CVDM.map(function (m) { var g = cv(r, m[0] + "_gap"), i = cv(r, m[0] + "_result"), c = i == null ? null : CVDR[i];
+      return "<tr><td>" + esc(m[1]) + "</td><td class='num'>" + (g == null ? "" : signed(g)) + "</td><td>" + (c ? '<span class="chip ' + chipClass(c) + '">' + esc(c) + "</span>" : "Not available") + "</td></tr>"; }).join("");
+    return "<h4>Statins and anticoagulation (shown, not counted)</h4><p class='sub'>CVDPREVENT audit, 2023-24 to 2025-26, points against what similar practices record. These are the same six measures shown for each neighbourhood. On the <a href='pathway.html?level=practice#" + esc(KEY(r)) + "'>Pathway page</a> they count as two families, statins and anticoagulation, with one vote each.</p>" +
+      "<table class='simple'><thead><tr><th>Measure</th><th class='num'>Points against expected</th><th>Result</th></tr></thead><tbody>" + rows + "</tbody></table>";
+  }
   function detailHtml(r) {
     var reg = "<h4>Disease found: on the register against expected, 2025-26</h4><table>" + CONDITIONS.map(function (c) {
       var x = v(r, c[0]);
@@ -180,7 +189,8 @@
       "<div>" + measureTable(r, "supp") + "</div>" +
       "<div>" + contextTable(r) + "</div>" +
       "<div>" + reg + "</div>" +
-      "<div class='wide'>" + frailHtml(r) + "</div></div>";
+      "<div class='wide'>" + frailHtml(r) + "</div>" +
+      (cvd[KEY(r)] ? "<div class='wide'>" + cvdHtml(r) + "</div>" : "") + "</div>";
   }
   function sizeBand(r) { var x = v(r, "registered_patients") || 0; return x < sizeCuts[0] ? "small" : x > sizeCuts[1] ? "large" : "middle"; }
   var SIZE_LABEL = { small: "smaller quarter", middle: "middle half", large: "larger quarter" };
@@ -301,8 +311,10 @@
     F[part].rows.forEach(function (x) { frail[x[fcol.code]] = x; });
   }
   Promise.all([fetch("data/practices.json").then(function (r) { return r.json(); }),
-    fetch("data/frailty.json").then(function (r) { return r.json(); }).catch(function () { return null; })]).then(function (res) {
+    fetch("data/frailty.json").then(function (r) { return r.json(); }).catch(function () { return null; }),
+    fetch("data/cvd_practices.json").then(function (r) { return r.json(); }).catch(function () { return null; })]).then(function (res) {
     var data = res[0]; loadFrailty(res[1], "practices");
+    if (res[2]) { CVDM = res[2].measures; CVDR = res[2].results; res[2].practices.columns.forEach(function (c, i) { ccol[c] = i; }); res[2].practices.rows.forEach(function (x) { cvd[x[0]] = x; }); }
     data.columns.forEach(function (c, i) { col[c] = i; });
     all = data.rows;
     var sizes = all.map(function (r) { return v(r, "registered_patients") || 0; }).sort(function (a, b) { return a - b; });
