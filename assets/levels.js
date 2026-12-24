@@ -2,7 +2,7 @@
   "use strict";
   var LEVEL = document.body.getAttribute("data-level");   // "pcn" or "icb"
   var IS_PCN = LEVEL === "pcn";
-  var PAGE = 50, NCOL = IS_PCN ? 17 : 15;
+  var PAGE = 50, NCOL = IS_PCN ? 16 : 15;
   var all = [], members = {}, shown = PAGE, col = {};
   var sortKey = null, sortDir = null;
   var el = function (id) { return document.getElementById(id); };
@@ -78,7 +78,7 @@
     if (!cvd[KEY(r)]) return "";
     var rows = CVDM.map(function (m) { var g = cv(r, m[0] + "_gap"), c = cv(r, m[0] + "_result");
       return "<tr><td>" + esc(m[1]) + "</td><td class='num'>" + (g == null ? "" : signed(g)) + "</td><td>" + (c ? '<span class="chip ' + chipClass(c) + '">' + esc(c) + "</span>" : "Not available") + "</td></tr>"; }).join("");
-    return "<h4>Statins and anticoagulation (shown, not counted)</h4><p class='sub'>CVDPREVENT audit, 2023-24 to 2025-26, points against what similar neighbourhoods record. These six passed both stages: they are steady enough to show where a place stands, and real change shows up in them.</p>" +
+    return "<h4>Statins and anticoagulation (shown, not counted)</h4><p class='sub'>CVDPREVENT audit, 2023-24 to 2025-26, points against what similar neighbourhoods record. These six passed both stages: they are steady enough to show where a place stands, and real change shows up in them. On the <a href='pathway.html'>Pathway page</a> they count as two families, statins and anticoagulation, with one vote each.</p>" +
       "<table class='simple'><thead><tr><th>Measure</th><th class='num'>Points against expected</th><th>Result</th></tr></thead><tbody>" + rows + "</tbody></table>";
   }
   function frailMeasureCell(r, p) {
@@ -271,7 +271,6 @@
         "<td>" + frailMeasureCell(r, "shing") + "</td>" +
         "<td>" + frailMeasureCell(r, "cplan") + "</td>" +
         "<td>" + frailMeasureCell(r, "fasm") + "</td>" +
-        (IS_PCN ? "<td>" + cvdCell(r) + "</td>" : "") +
         '<td><button class="details" aria-expanded="false" aria-controls="' + id + '">Show</button></td>' +
         "</tr>" +
         '<tr class="detail" id="' + id + '" hidden><td colspan="' + NCOL + '">' + detailHtml(r) + "</td></tr>";

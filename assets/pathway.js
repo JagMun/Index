@@ -1,7 +1,7 @@
 (function () {
   var STEPS = [
-    ["staff", "Staff", "PCN staff per patient."],
-    ["activation", "Patient activation", "Confidence, continuity, experience and online access."],
+    ["staff", "Staff", "PCN staff per patient. No link with hospital use was found."],
+    ["activation", "Patient experience and access", "Confidence, continuity, the Friends and Family score and online access."],
     ["behaviour", "Behaviour", "Care that gets done: checks, tests, treatment, safe prescribing, access."],
     ["health", "Health", "Results of care: blood pressure and diabetes control."],
     ["demand", "Hospital use", "Emergency admissions, bed days and A&E, against expected."]
@@ -10,6 +10,7 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
   function chip(m, r) {
     var res = r[1], cls = "close", txt = "Close";
+    if (m.vote === false) return "<span class='chip close'>" + (res === "Close" ? "Close to England" : res + " than England") + "</span>";
     if (res === "Close") return "<span class='chip close'>Close</span>";
     if (m.polarity === 0) return "<span class='chip close'>" + (res === "Higher" ? "More" : "Fewer") + "</span>";
     var good = (res === "Higher") === (m.polarity === 1);
@@ -18,7 +19,7 @@
   function familyVotes(p) {
     var fam = {}, order = [];
     D.measures.forEach(function (m) {
-      if (m.polarity === 0) return;
+      if (m.polarity === 0 || m.vote === false) return;
       var r = p.r[m.id]; if (!r) return;
       if (!fam[m.family]) { fam[m.family] = {step: m.step, b: 0, w: 0, n: 0}; order.push(m.family); }
       var f = fam[m.family]; f.n++;
@@ -44,11 +45,11 @@
       var b = 0, w = 0, n = 0;
       var items = ms.map(function (m) {
         var r = p.r[m.id]; if (!r) return "<li><span>" + esc(m.name) + "</span><span class='sub'>n/a</span></li>";
-        n++; if (r[1] !== "Close" && m.polarity !== 0) { if ((r[1] === "Higher") === (m.polarity === 1)) b++; else w++; }
+        if (m.vote !== false) n++; if (r[1] !== "Close" && m.polarity !== 0 && m.vote !== false) { if ((r[1] === "Higher") === (m.polarity === 1)) b++; else w++; }
         return "<li title='" + esc(m.years) + "'><span>" + esc(m.name) + "</span>" + chip(m, r) + "</li>";
       }).join("");
       var tally = s[0] === "staff" ? (PRACTICE ? "<div class='tally sub'>The practice's PCN figure.</div>" : "") : "<div class='tally'>" + b + " better, " + w + " worse, of " + n + " measured</div>";
-      return "<section class='step'><h3>" + s[1] + "</h3><p class='why'>" + s[2] + "</p>" + tally + "<ul>" + items + "</ul></section>";
+      return "<section class='step" + (s[0] === "staff" ? " nolink" : "") + "'><h3>" + s[1] + "</h3><p class='why'>" + s[2] + "</p>" + tally + "<ul>" + items + "</ul></section>";
     }).join("");
     document.getElementById("path").innerHTML = html;
     try { history.replaceState(null, "", "#" + code); } catch (e) {}
